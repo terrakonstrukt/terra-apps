@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Mongrel | Terra Framework v2.17.0 on the Terra Apps site: goes in framework/ (NOT the launcher). Built by build_pages.py; don't edit by hand. -->
+<!-- Mongrel | Terra Framework v2.18.0 on the Terra Apps site: goes in framework/ (NOT the launcher). Built by build_pages.py; don't edit by hand. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mongrel | Terra Framework</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -145,11 +145,11 @@ table.rech .gs{border-left:2px solid var(--line)}table.rech tr.grp th{font-size:
 .glegend span{display:inline-flex;align-items:center;gap:6px}
 .gsw{display:inline-block;width:14px;height:10px;border-radius:3px}.gsw.now{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
 .gantt{font-size:12px}
-.ghead{display:grid;grid-template-columns:210px 1fr;border-bottom:1px solid var(--line-2);height:36px}
+.ghead{display:grid;grid-template-columns:var(--gl,210px) 1fr;border-bottom:1px solid var(--line-2);height:36px}
 .gaxis{position:relative}.gaxis .gyr{position:absolute;top:0;font-size:11px;color:var(--ink-2);padding-left:4px}.gaxis span{position:absolute;top:17px;color:var(--ink-3);white-space:nowrap;padding-left:4px;border-left:1px solid var(--line)}
 .gbody{position:relative}
 .gnow{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--ink);opacity:.55;z-index:2;pointer-events:none}
-.grow{display:grid;grid-template-columns:210px 1fr;align-items:center;min-height:40px;border-bottom:1px solid var(--line);cursor:pointer}
+.grow{display:grid;grid-template-columns:var(--gl,210px) 1fr;align-items:center;min-height:40px;border-bottom:1px solid var(--line);cursor:pointer}
 .grow:hover{background:var(--hi)}.grow.ro{cursor:default;opacity:.75}.grow.prop .gt,.grow.prop .gl{opacity:.5}
 .gl{padding:4px 10px 4px 2px;overflow:hidden}.gl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gt{position:relative;height:22px}
@@ -408,13 +408,75 @@ body.signedout aside{display:none}body.signedout .app{grid-template-columns:1fr}
 #fresh{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}#fresh.bad{color:var(--bad);font-weight:600}
 .freshline{background:var(--warn-bg);border:1px solid var(--line-2);border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:13px}
 .gate-wait{opacity:.55;cursor:progress}
+/* 2.18.0: phones, and the iPhone's side strip (clock and battery at the side) */
+.menubtn,.onphone{display:none}
+.ugs{display:inline-flex;align-items:center;gap:6px}
+.app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media(max-width:760px){
+  .nophone{display:none}.onphone{display:inline}
+  /* the menu: one bar at the top; ☰ Menu opens the rest */
+  aside{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 4px;position:sticky;top:0;z-index:40;height:auto;overflow:visible;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;border-right:0;border-bottom:1px solid var(--line)}
+  aside>.nav,aside>.navh,aside>.navdiv,aside>.brand-sub,aside>.side-foot{grid-column:1/-1}
+  aside .brand-sub{margin:4px 0 10px}
+  .apps-row{display:contents}
+  .apps-top{grid-column:1;grid-row:1;margin-left:-6px;padding:10px 6px}
+  aside .brand{grid-column:2;grid-row:1;margin:0;font-size:11px;letter-spacing:.08em;line-height:1.25}
+  #fresh{grid-column:3;grid-row:1;margin:0}
+  .menubtn{display:flex;align-items:center;gap:6px;grid-column:4;grid-row:1;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--hi);border:1px solid var(--line-2);border-radius:9px;padding:9px 12px;min-height:44px;cursor:pointer}
+  body.booting .menubtn{visibility:hidden}
+  body:not(.menu) aside>:not(.apps-row):not(.brand):not(.menubtn){display:none!important}
+  body.menu{overflow:hidden}
+  body.menu aside{position:fixed;inset:0;height:100vh;height:100dvh;overflow-y:auto;align-content:start;padding-left:calc(env(safe-area-inset-left,0px) + 12px);padding-right:calc(env(safe-area-inset-right,0px) + 12px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+  .nav{padding:12px 12px 12px 16px}
+  /* the page */
+  main{padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 60px)}
+  .panel{padding:14px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  main.v-dash .panel>h2:first-child,main.v-dash .panel>.row:first-child{margin:-14px -12px 14px;padding:11px 12px}
+  main .row{flex-wrap:wrap}main.v-dash .panel>.row:first-child:not(:has(.tg)){flex-wrap:nowrap}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px}   /* smaller, and the iPhone zooms in when you tap it */
+  .split{grid-template-columns:minmax(0,1fr)}.split>*,.grid>*{min-width:0}
+  .g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g2,.g3{grid-template-columns:minmax(0,1fr)}
+  .tg{flex-wrap:wrap}.tg button{padding:8px 13px;white-space:nowrap}
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fields>[style*="span 3"],.fields>[style*="span 4"],.fields>[style*="span 5"]{grid-column:1/-1!important}
+  .hbar{grid-template-columns:104px minmax(0,1fr) auto!important;gap:8px}
+  main.v-dash .panel>.row:first-child>.small{white-space:nowrap}
+  .armrow{grid-template-columns:minmax(0,1fr) auto;gap:8px}.armrow>.stack{grid-column:1/-1;grid-row:2}
+  .tgp{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.tgp>:nth-child(2){grid-column:1/-1;grid-row:2}
+  .icgrid{grid-template-columns:minmax(0,1fr)!important}
+  .mrow.tgm{grid-template-columns:minmax(0,1fr) auto!important;gap:4px 10px}.mrow.tgm>*{min-width:0}.mrow.tgm>:nth-child(2):not(:last-child){grid-column:1/-1;grid-row:2}
+  .tglist,.tglist.g3{grid-template-columns:minmax(0,1fr)}
+  /* the project list's filters */
+  .filt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filt .tg,.filt input[type=search]{grid-column:1/-1}.filt .w180{width:100%}
+  /* the timeline: names stay, months are swiped */
+  .gscrub{display:none!important}
+  .gantt{--gl:112px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .gantt .ghead,.gantt .gbody{min-width:calc(var(--gl) + var(--gn,16)*52px)}
+  .gantt.ust .ghead,.gantt.ust .gbody{min-width:800px}
+  .gantt .ghead>div:first-child,.gantt .gl{position:sticky;left:0;z-index:4;background:var(--panel);align-self:stretch}
+  .gantt .gl{display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+  .gantt .grow.prop .gl{opacity:1}.gantt .grow.prop .gl>*{opacity:.55}
+  .gantt .gst{display:none}
+  .gantt .ugs{position:sticky;left:10px}
+}
+/* the side strip: ☰ Menu and ‹ Apps under the clock */
+@media(max-width:760px){
+  body.rail{--rail:env(safe-area-inset-right,0px)}
+  body.rail .menubtn,body.rail .apps-top{position:fixed;right:0;z-index:45;width:var(--rail);box-sizing:border-box;justify-content:center;text-align:center;padding:0;margin:0}
+  body.rail .menubtn{top:max(200px,38vh);flex-direction:column;gap:2px;background:none;border:0;min-height:64px;font-size:12px}
+  body.rail .menubtn .mi{font-size:24px;line-height:1.1}
+  body.rail .apps-top{top:calc(max(200px,38vh) + 76px);height:52px;line-height:52px;font-size:13px}
+  body.rail:not(.menu) aside{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
+  body.rail-l{--rail:env(safe-area-inset-left,0px)}
+  body.rail-l .menubtn,body.rail-l .apps-top{right:auto;left:0}
+}
 </style>
 </head>
-<body data-version="2.17.0" class="booting">
+<body data-version="2.18.0" class="booting">
 <div class="app">
   <aside>
     <div class="apps-row"><a class="apps-top" href="../" title="Back to Terra Apps">‹ Apps</a><span id="fresh"></span></div>
     <div class="brand">Mongrel | Terra Framework</div>
+    <button class="menubtn" id="menubtn" type="button" onclick="menuShow()" aria-expanded="false"><span class="mi">☰</span><span class="mt">Menu</span></button>
     <div class="brand-sub">Fees, fund &amp; settlement</div>
     <button class="nav navtop" data-view="dash">Dashboard</button>
     <div class="navh nh-c">Combined</div>
@@ -1677,7 +1739,7 @@ function showStatus(text,isErr){
   el.textContent=text+(isErr?'  (click to close)':''); el.style.display='block';
   el.style.background=isErr?'#fbe7e5':'#141412'; el.style.color=isErr?'#b8322d':'#fcfcfb';
 }
-const UI_VERSION = '2.17.0'; // must match APP_VERSION in Code.gs: if not, the files or the deployment are out of step
+const UI_VERSION = '2.18.0'; // must match APP_VERSION in Code.gs: if not, the files or the deployment are out of step
 function setDB(d){ DB=d; ['Projects','Lab','Team','Hours','Staffing','Consultants'].forEach(t=>(DB.tables[t]||[]).forEach(r=>['name','tracker_name','person','client','position'].forEach(k=>{ if(typeof r[k]==='number') r[k]=String(r[k]); }))); recompute(); setFoot(); }
 function setFoot(){ if(!DB) return; const f=document.getElementById('foot'); if(!f) return; setTimeout(footUser,0);
   f.innerHTML=(DB.version!==UI_VERSION? `<div style="background:#fbe7e5;color:#b8322d;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-weight:600">Out of step: the server runs v${esc(DB.version)}, this page is v${UI_VERSION}. ${!SITE?'Replace all five files, Save, then Deploy → Manage deployments → New version, and reload.':newerV(String(DB.version),UI_VERSION)?'Close the app and open it again to get the new page. If this stays, the new page isn\'t on GitHub yet.':'In Apps Script: Deploy → Manage deployments → New version.'}</div>` : '')+'v'+UI_VERSION+' · '+DB.tables.Projects.length+' projects'+(String(DB.settings.tracker_sheet_id||'').trim()?'<br>'+(SYNCING?'Syncing with Terra Tracker…':esc(syncLabel())):''); }
@@ -2028,8 +2090,18 @@ function canEdit(v){ const r=ROLE(); if(r==='Super Admin') return true;
 const viewOnlyNote=()=>`<div class="note" style="margin:0 0 14px"><span class="pill neu">View only</span> Your role (${esc(ROLE())}) can see this page but not change it. Ask a Super Admin for changes.</div>`;
 
 /* ---------- nav ---------- */
+// 2.18.0: phones. The menu folds away behind ☰ Menu. On an iPhone that keeps its clock and battery in a strip at the side, ☰ Menu and ‹ Apps sit in
+// that strip, under the clock, and the page keeps the rest of the width (body.rail; the layout is in Styles.html, "phones").
+const isPhone=()=>window.matchMedia('(max-width:760px)').matches;
+function menuShow(on){ const b=document.body, o= on===undefined? !b.classList.contains('menu') : !!on; if(o===b.classList.contains('menu')) return;
+  b.classList.toggle('menu',o); const m=document.getElementById('menubtn'); if(m){ m.setAttribute('aria-expanded',o); m.querySelector('.mi').textContent=o?'✕':'☰'; m.querySelector('.mt').textContent=o?'Close':'Menu'; }
+  const a=document.querySelector('aside'); if(o&&a) a.scrollTop=0; }
+function railCheck(){ const p=document.createElement('div'); p.style.cssText='position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)'; document.body.appendChild(p);
+  const s=getComputedStyle(p), r=parseFloat(s.paddingRight)||0, l=parseFloat(s.paddingLeft)||0; p.remove();
+  const on=isPhone()&&Math.max(r,l)>=56; document.body.classList.toggle('rail',on); document.body.classList.toggle('rail-l',on&&l>r); if(!isPhone()) menuShow(false); }
+railCheck(); window.addEventListener('resize',railCheck); window.addEventListener('orientationchange',()=>setTimeout(railCheck,300));
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.view));
-async function go(v){
+async function go(v){ menuShow(false);
   if(STALE&&v!==landing()) return waitFor(()=>go(v),v);   // 2.17.0: only the first page is ever drawn from the kept copy
   if(WAITING) WAITING=null;
   // a new project that was never named has nothing to save: leaving simply discards it
@@ -2898,11 +2970,11 @@ function uniBody(arm){
     : `<div class="ghead"><div></div><div class="ucols uhead" style="${grid}">${heads.map((h,i)=>`<div class="uc${i?' n':''}">${h}</div>`).join('')}</div></div>`;
   const faded=p=>['Proposal','Shelved','Cancelled'].includes(p.status);
   const line=r=>{ const nw=r.segs.find(x=>x.st==='now');
-    return `<div class="grow${r.ro?' ro':''}${tl&&faded(r.p)?' prop':''}" data-pid="${r.p.id}"${r.ro?'':` onclick="openProject('${r.p.id}')"`}><div class="gl"><b data-hc="pdesc|${esc(r.p.id)}">${esc(r.p.name)}</b><div class="small muted">${r.ro?(r.p.arm==='Terra'?'Terra build':'Mongrel design')+' · view only':esc(stLabel(r.p.status||'Active'))}${nw?' · '+esc(GNAME[nw.k]||nw.k):''}</div></div>`
+    return `<div class="grow${r.ro?' ro':''}${tl&&faded(r.p)?' prop':''}" data-pid="${r.p.id}"${r.ro?'':` onclick="openProject('${r.p.id}')"`}><div class="gl"><b data-hc="pdesc|${esc(r.p.id)}">${esc(r.p.name)}</b><div class="small muted">${r.ro?(r.p.arm==='Terra'?'Terra build':'Mongrel design')+' · view only':`<span class="gst">${esc(stLabel(r.p.status||'Active'))}${nw?' · ':''}</span>`}${nw?(r.ro?' · ':'')+esc(GNAME[nw.k]||nw.k):''}</div></div>`
       +(tl? `<div class="gt">${r.segs.length? r.segs.map(x=>seg(r,x)).join('') : '<span class="small muted" style="position:absolute;left:6px;top:3px">no phase lengths yet</span>'}</div>` : `<div class="ucols" style="${grid}">${stat(r)}</div>`)+`</div>`; };
-  return `<div class="gantt uni" id="uni" data-arm="${arm}">${head}<div class="gbody">${tl&&now>=from&&now<=to?`<div class="gnow" style="left:calc(210px + (100% - 210px) * ${nowX/100})"></div>`:''}
-    ${groups.map(([st,rs])=>`<div class="ugrp">${esc(stLabel(st))} <span class="muted">${rs.length}</span></div>${rs.map(line).join('')}`).join('')}</div></div>
-    <div class="small muted" style="margin-top:6px">${rows.length} project${rows.length===1?'':'s'} shown · click a project for all the details${tl?' · hover a bar for its phase':''}</div>`; }
+  return `<div class="gantt uni${tl?'':' ust'}" id="uni" data-arm="${arm}" data-now="${tl?now-from:0}" style="--gn:${N}">${head}<div class="gbody">${tl&&now>=from&&now<=to?`<div class="gnow" style="left:calc(var(--gl,210px) + (100% - var(--gl,210px)) * ${nowX/100})"></div>`:''}
+    ${groups.map(([st,rs])=>`<div class="ugrp"><span class="ugs">${esc(stLabel(st))} <span class="muted">${rs.length}</span></span></div>${rs.map(line).join('')}`).join('')}</div></div>
+    <div class="small muted" style="margin-top:6px">${rows.length} project${rows.length===1?'':'s'} shown · click a project for all the details${tl?'<span class="nophone"> · hover a bar for its phase</span><span class="onphone"> · swipe the months sideways</span>':''}</div>`; }
 /* ---------- project timeline (Gantt), on top of Design / Build projects (2.1.0) ---------- */
 // One bar per project, split into its stages. Design: XD SD DD CD Bidding CA. Build: Propose, Contract, then Pre-con / Construction / Turnover.
 // Where hours were logged, a phase sits where they were logged; otherwise it follows the plan (phase lengths in months).
@@ -2940,7 +3012,7 @@ function ganttHTML(arm){
     ${chips('span',[['12','Next 12 months'],['24','Next 24'],['all','Everything']])}${chips('done',[[false,'Running'],[true,'+ completed']])}</div>
     <div class="glegend small">${showSt.includes('Proposal')?`<span><i class="gsw" style="background:${arm==='Terra'?'var(--s2)':'var(--s1)'};opacity:.4"></i>Proposal (faded row)</span>`:''}<span><i class="gsw" style="background:${arm==='Terra'?'var(--s2)':'var(--s1)'};opacity:.55"></i>Done</span><span><i class="gsw now" style="background:${arm==='Terra'?'var(--s2)':'var(--s1)'}"></i>Running now</span><span><i class="gsw" style="background:${arm==='Terra'?'var(--s2-soft)':'var(--s1-soft)'};border:1px dashed var(--line-2)"></i>To come</span>${ro.length?`<span><i class="gsw" style="background:var(--ink-3);opacity:.75"></i>${arm==='Terra'?'Mongrel design':'Terra build'} (view only)</span>`:''}<span class="muted">Today: ${lbl(now)}</span></div>
     <div class="gantt"><div class="ghead"><div></div><div class="gaxis">${ticks.map(m=>`<span style="left:${X(m)}%">${ml(m)}</span>`).join('')}${[from].concat(ticks.filter(m=>m%12===0&&m!==from&&X(m)>8)).map(m=>`<b class="gyr" style="left:${X(m)}%">${yr(m)}</b>`).join('')}</div></div>
-    <div class="gbody"><div class="gnow" style="left:calc(210px + (100% - 210px) * ${nowX/100})"></div>
+    <div class="gbody"><div class="gnow" style="left:calc(var(--gl,210px) + (100% - var(--gl,210px)) * ${nowX/100})"></div>
     ${rows.map(r=>{ const n=nowSeg(r); return `<div class="grow${r.ro?' ro':''}${r.p.status==='Proposal'?' prop':''}" data-pid="${r.p.id}"${r.ro?'':` onclick="openProject('${r.p.id}')"`}><div class="gl"><b data-hc="pdesc|${esc(r.p.id)}">${esc(r.p.name)}</b><div class="small muted">${r.ro?(r.p.arm==='Terra'?'Terra build':'Mongrel design')+' · view only':esc(r.p.status||'Active')}${n?' · '+esc(GNAME[n.k]||n.k):''}</div></div><div class="gt">${r.segs.map(x=>seg(r,x)).join('')}</div></div>`; }).join('')}
     </div></div><div class="gtip" id="gtip"></div></div>`;
 }
@@ -2974,8 +3046,11 @@ function gPhaseCard(id,k){ const key='f'+id+k; if(GCARD[key]) return GCARD[key];
   if(!r.ro&&!['PROP','CTR'].includes(k)){ let plan=0; try{ const c=regRow(r.p).c; plan=c&&c.ph&&c.ph[k]? c.ph[k].hrs : 0; }catch(e){} L.push(gRow('Hours',gUse(gHrs(id,k),plan))); }
   return GCARD[key]=`<div class="gcard-h"><b>${esc(GNAME[k]||k)}</b><span>${esc(r.p.name)}</span></div><table class="gcard">${L.join('')}</table>`; }
 PAINT.gantt=()=>{ const host=document.querySelector('.gpanel'); if(!host) return; const tip=host.querySelector('#gtip');
+  // 2.18.0: on a phone the months keep a readable width and are swiped; it opens at last month, and stays where you left it
+  const g=host.querySelector('.gantt'), G=UI.gantt; if(g&&G&&isPhone()&&g.scrollWidth>g.clientWidth){ const k=(UI.pview||'timeline')+G.span+(G.off||0);
+    g.scrollLeft= G.sk===k? G.sx||0 : Math.max(0,(num(g.dataset.now)-1)*52); G.sk=k; G.sx=g.scrollLeft; g.onscroll=()=>{ G.sx=g.scrollLeft; }; }
   Object.keys(GCARD).forEach(k=>delete GCARD[k]);
-  host.onmousemove=e=>{ const row=e.target.closest&&e.target.closest('.grow'), sg=e.target.closest&&e.target.closest('.gseg'), nm=e.target.closest&&e.target.closest('.gl');
+  host.onmousemove=e=>{ if(isPhone()) return; const row=e.target.closest&&e.target.closest('.grow'), sg=e.target.closest&&e.target.closest('.gseg'), nm=e.target.closest&&e.target.closest('.gl');
     const html=!row? '' : sg? gPhaseCard(row.dataset.pid,sg.dataset.k) : nm? gProjCard(row.dataset.pid) : '';
     if(!html){ tip.style.display='none'; return; }
     tip.innerHTML=html; tip.style.display='block';
