@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<!-- HR Evaluation v1.0.0 on the Terra Apps site. Page code only: no names, scores or passwords are in this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HR Evaluation</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HR">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#1b1d1f">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <link rel="apple-touch-icon" href="../icons/hr-180.png">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light; --paper:#f6f5f1; --card:#fff; --ink:#1b1d1f; --muted:#62666d; --line:#e3e1da; --accent:#2a4ba8; --soft:#eaeffb;
+      --self:#2a78d6; --assess:#eb6834; --good:#1f6b3a; --bad:#a12a1f; --warn:#7d5200; --warnbg:#fff4dc; --badbg:#fbe9e7;
+      --sr: env(safe-area-inset-right); --sl: env(safe-area-inset-left); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 Inter, system-ui, -apple-system, sans-serif; -webkit-text-size-adjust: 100%; }
+    h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; line-height: 1.25; } h2 { font-size: 16px; margin: 0; } h3 { font-size: 14px; margin: 0; }
+    p { margin: 0; } a { color: var(--accent); } button, input, select, textarea { font: inherit; color: inherit; }
+    .muted { color: var(--muted); } .small { font-size: 12.5px; } .hidden { display: none !important; } .r { text-align: right; } .nw { white-space: nowrap; }
+    .num { font-variant-numeric: tabular-nums; } .pre { white-space: pre-line; overflow-wrap: anywhere; }
+
+    .top { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #eceae4; display: flex; align-items: center; gap: 6px 14px; padding: env(safe-area-inset-top) calc(14px + var(--sr)) 0 calc(14px + var(--sl)); min-height: 52px; }
+    .apps-top { color: #cfcdc6; text-decoration: none; padding: 8px; margin-left: -8px; white-space: nowrap; border-radius: 6px; }
+    .brand { font-weight: 600; white-space: nowrap; } .brand span { font-weight: 400; color: #9a9890; font-size: 12px; margin-left: 6px; }
+    .nav { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; } .nav::-webkit-scrollbar { display: none; }
+    .nav button { background: none; border: 0; color: #cfcdc6; padding: 9px 11px; border-radius: 6px; white-space: nowrap; cursor: pointer; }
+    .nav button.on { color: #fff; background: rgba(255,255,255,.14); }
+    #upd { font-size: 12px; color: #9a9890; white-space: nowrap; }
+    .who { position: relative; } .who > button { background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; border-radius: 16px; padding: 5px 12px; cursor: pointer; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .menu { position: absolute; right: 0; top: 40px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.16); min-width: 210px; padding: 6px; }
+    .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px; border-radius: 6px; cursor: pointer; }
+
+    main { max-width: 1080px; margin: 0 auto; padding: 22px calc(16px + var(--sr)) 70px calc(16px + var(--sl)); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+    .card > h2 + .muted { margin: 2px 0 12px; } .card > h2:only-of-type { margin-bottom: 2px; }
+    .two { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .head { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; } .head > div:first-child { flex: 1; min-width: 220px; }
+    .btn { background: #fff; border: 1px solid #cbc8c0; border-radius: 8px; padding: 9px 15px; cursor: pointer; white-space: nowrap; }
+    .btn.pri { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 500; } .btn.sm { padding: 6px 11px; font-size: 13px; }
+    .btn:disabled { opacity: .5; cursor: default; } .link { background: none; border: 0; padding: 4px 0; color: var(--accent); cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 10px; background: #efede7; white-space: nowrap; }
+    .pill.ok { background: #e2f1e4; color: var(--good); } .pill.wait { background: var(--warnbg); color: var(--warn); }
+    .note { background: var(--warnbg); color: var(--warn); border-radius: 8px; padding: 9px 12px; } .err { background: var(--badbg); color: var(--bad); border-radius: 8px; padding: 9px 12px; }
+    .todo { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .todo > div { flex: 1; min-width: 200px; }
+
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .tile { background: #fff; padding: 14px 18px; } .tile b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; } .tile > span { font-size: 12.5px; color: var(--muted); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; } .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .legend i.sq { border-radius: 2px; } .legend i.ho { background: #fff !important; border: 2px solid; }
+    svg.chart { display: block; width: 100%; height: auto; overflow: visible; } svg text { font: 12px Inter, sans-serif; fill: var(--muted); }
+    .hit { fill: transparent; } .hit:hover, .hit:focus { fill: rgba(42,75,168,.06); outline: none; }
+    #tip { position: fixed; z-index: 40; background: var(--ink); color: #fff; font-size: 12.5px; padding: 8px 11px; border-radius: 8px; pointer-events: none; max-width: 260px; white-space: pre-line; }
+
+    .dots { display: grid; gap: 12px; } .dot { display: grid; grid-template-columns: 170px minmax(0,1fr) 92px; gap: 12px; align-items: center; }
+    .track { position: relative; height: 16px; margin: 0 8px; } .track::before { content: ''; position: absolute; left: -8px; right: -8px; top: 7px; height: 2px; background: var(--line); }
+    .track i { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; } .track i.ho { background: #fff !important; border: 2px solid; } .track i.sq { border-radius: 2px; }
+    .up { color: var(--good); } .down { color: var(--bad); }
+
+    .tw { overflow-x: auto; margin: 0 -18px; padding: 0 18px; } table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; font-weight: 500; color: var(--muted); } th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; } tr:last-child td { border-bottom: 0; }
+    td .link { text-align: left; font-weight: 600; padding: 0; }
+    .list > div { padding: 11px 0; border-bottom: 1px solid var(--line); } .list > div:last-child { border-bottom: 0; padding-bottom: 0; } .list > div.sp { display: flex; justify-content: space-between; gap: 14px; }
+    .plan { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 3px 12px; margin-top: 5px; } .plan span { color: var(--muted); }
+
+    label.f { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 12px; } label.f > * { margin-top: 4px; }
+    input[type=text], input[type=email], input[type=password], select, textarea { width: 100%; font-size: 16px; padding: 10px 11px; border: 1px solid #cbc8c0; border-radius: 8px; background: #fff; color: var(--ink); }
+    textarea { min-height: 84px; resize: vertical; line-height: 1.45; } .pick { display: flex; gap: 10px; flex-wrap: wrap; } .pick label { flex: 1 1 170px; margin: 0; }
+    .check { display: flex; gap: 9px; align-items: flex-start; margin: 4px 0 14px; cursor: pointer; } .check input { margin-top: 4px; width: 16px; height: 16px; flex: none; }
+
+    .q { padding: 15px 0; border-bottom: 1px solid var(--line); scroll-margin: 80px; } .q:last-child { border-bottom: 0; padding-bottom: 0; }
+    .q .t { display: flex; gap: 14px; justify-content: space-between; margin-bottom: 9px; } .q .t p { overflow-wrap: anywhere; }
+    .q.miss { box-shadow: -4px 0 0 var(--bad); padding-left: 12px; }
+    .rate { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 5px; }
+    .rate button { height: 40px; border: 1px solid #cbc8c0; background: #fff; border-radius: 7px; cursor: pointer; padding: 0; font-variant-numeric: tabular-nums; }
+    .rate button.was { border: 2px dashed #8a8f98; } .rate button.on { background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 600; }
+    .bar { position: sticky; bottom: 0; z-index: 4; background: rgba(255,255,255,.97); border-top: 1px solid var(--line); margin: 0 calc(-16px - var(--sr)) -70px calc(-16px - var(--sl)); padding: 11px calc(16px + var(--sr)) calc(11px + env(safe-area-inset-bottom)) calc(16px + var(--sl)); display: flex; gap: 14px; align-items: center; }
+    .bar .p { flex: 1; min-width: 0; } .prog { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 5px; } .prog i { display: block; height: 100%; background: var(--accent); }
+
+    .auth { max-width: 400px; width: calc(100% - 32px); margin: 9vh auto 40px; } .auth .btn { width: 100%; } .auth h1 { margin-bottom: 4px; } .apps-back { display: inline-block; text-decoration: none; margin-bottom: 10px; }
+    .mbg { position: fixed; inset: 0; background: rgba(20,20,20,.45); z-index: 20; overflow-y: auto; padding: calc(24px + env(safe-area-inset-top)) 12px 24px; }
+    .modal { background: #fff; border-radius: 12px; max-width: 720px; margin: 0 auto; } .modal.nar { max-width: 440px; } .modal header { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); align-items: center; }
+    .modal header button { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; padding: 4px 8px; } .modal .body { padding: 18px; }
+    #toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 17px; border-radius: 9px; z-index: 50; max-width: 90vw; width: max-content; } #toast.bad { background: var(--bad); }
+    #busy { position: fixed; top: 0; left: 0; height: 3px; width: 100%; z-index: 60; background: linear-gradient(90deg, transparent, #7fa2f5, transparent); animation: run 1.1s linear infinite; } @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) { #busy { animation: none; background: #7fa2f5; } }
+    @media (max-width: 760px) {
+      .top { flex-wrap: wrap; padding-bottom: 4px; } .brand { flex: 1; } .nav { order: 9; flex: 1 0 100%; } .brand span { display: block; margin: -3px 0 0; font-size: 10.5px; }
+      .two { grid-template-columns: minmax(0,1fr); } main { padding-top: 16px; } .dot { grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; } .dot .track { grid-column: 1 / -1; grid-row: 2; }
+      .rate { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); } .rate button { height: 44px; } .tile { padding: 12px 14px; } .tiles { grid-template-columns: repeat(2, 1fr); }
+      .stack thead { display: none; } .stack tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); } .stack tr:last-child { border: 0; } .stack td { display: block; border: 0; padding: 0 0 7px; } .stack td.r { text-align: left; }
+      .hm { display: none; } th, td { padding-left: 5px; padding-right: 5px; }
+      .plan { grid-template-columns: minmax(0,1fr); gap: 0; } .plan div { margin-bottom: 6px; }
+    }
+  </style>
+</head>
+<body data-version="1.0.0">
+  <div id="busy" class="hidden"></div>
+  <div id="app"></div>
+  <div id="modals"></div>
+  <div id="tip" class="hidden" role="status"></div>
+  <div id="toast" class="hidden" role="status"></div>
+  <script src="../config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    // The web app's /exec address comes from config.js (edited on GitHub). Everything goes through doPost in Web.gs.
+    const URL_ = String((window.TERRA_APPS || {}).hrEvaluation || '').trim(), V = document.body.dataset.version;
+    const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const f2 = n => typeof n === 'number' ? n.toFixed(2) : '–';
+    const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2);
+    const diff = n => typeof n !== 'number' ? '' : `<span class="num ${n >= .005 ? 'up' : n <= -.005 ? 'down' : 'muted'}">${sign(Math.abs(n) < .005 ? 0 : n)}</span>`;
+    const day = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    let people = null;
+    const S = { token: '', B: null, tab: '', view: null, at: 0, stale: false, seq: 0, writing: 0, busy: 0 };
+
+    /* ---------- what is kept on this device (contract Link 10). Trusted: localStorage. Otherwise: sessionStorage ---------- */
+    const st = { get(a, k) { try { return a().getItem(k) || ''; } catch (e) { return ''; } }, set(a, k, v) { try { if (v) a().setItem(k, v); else a().removeItem(k); return true; } catch (e) { return false; } } };
+    const L = () => localStorage, T = () => sessionStorage;
+    const trusted = () => !!S.token && st.get(L, 'hr_token') === S.token;
+    const setToken = (v, trust) => { st.set(L, 'hr_token', ''); st.set(T, 'hr_token', ''); S.token = v; if (v) st.set(trust ? L : T, 'hr_token', v); };
+    const dropSnap = () => { st.set(L, 'hr_snap', ''); st.set(T, 'hr_snap', ''); };
+    function saveSnap() {
+      if (!S.token || !S.B || S.stale || S.writing) return;
+      const s = JSON.stringify({ v: V, tk: S.token, at: S.at, B: S.B }); dropSnap();
+      if (s.length <= 1e6) st.set(trusted() ? L : T, 'hr_snap', s);
+    }
+    function readSnap() {
+      try { const t = trusted(), o = JSON.parse(st.get(t ? L : T, 'hr_snap') || 'null'); if (o && o.v === V && o.tk === S.token && Date.now() - o.at < (t ? 7 * 864e5 : 4 * 36e5)) return o; } catch (e) { }
+      dropSnap(); return null;
+    }
+    const draftKey = f => ['hr_draft', S.B.me.email, f.kind, f.member, f.cycle].join('|');
+    const getDraft = f => { try { return JSON.parse(st.get(T, draftKey(f)) || st.get(L, draftKey(f)) || 'null'); } catch (e) { return null; } };
+    const dropDraft = f => { st.set(L, draftKey(f), ''); st.set(T, draftKey(f), ''); };
+    function myDrafts() { const out = []; [L, T].forEach(a => { try { for (let i = 0; i < a().length; i++) { const k = a().key(i); if (k.indexOf('hr_draft|' + S.B.me.email + '|') === 0) out.push(k); } } catch (e) { } }); return out; }
+
+    /* ---------- talking to the server ---------- */
+    async function api(fn, args, quiet) {
+      const write = !/^(boot|people|sessions|checkLink|signIn|setPassword)$/.test(fn), tk = S.token;
+      if (write) { S.writing++; S.seq++; dropSnap(); }
+      if (!quiet) { S.busy++; $('#busy').classList.remove('hidden'); }
+      try {
+        let r;
+        try { r = await fetch(URL_, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: tk, fn, args: args || {} }) }); }
+        catch (e) { throw Object.assign(new Error('Can\'t reach HR Evaluation. Check your connection and try again.'), { lost: true }); }
+        if (!r.ok) throw Object.assign(new Error('HR Evaluation didn\'t answer (error ' + r.status + '). Try again.'), { lost: true });
+        let o; try { o = JSON.parse(await r.text()); } catch (e) { throw Object.assign(new Error('Unexpected answer from the server. Try again.'), { lost: true }); }
+        if (o.signin) { if (tk && tk === S.token) { setToken(''); signIn('Please sign in again.'); } throw Object.assign(new Error('Signed out'), { out: true }); }
+        if (!o.ok) throw new Error(o.error || 'Something went wrong.');
+        return o.data;
+      } finally {
+        if (write) { S.writing--; S.seq++; }
+        if (!quiet && !--S.busy) $('#busy').classList.add('hidden');
+      }
+    }
+    function take(b) { S.B = b; S.at = Date.now(); S.stale = false; saveSnap(); }
+    let reading = null;
+    function refresh() {     // reads everything again behind what is on screen; an answer older than a save is read again
+      if (reading) return reading;
+      $('#upd') && ($('#upd').textContent = 'Updating…');
+      const go = async () => { const q = S.seq, b = await api('boot', {}, true); return q === S.seq && !S.writing ? b : go(); }, tk = S.token;
+      return reading = go().then(b => {
+        if (S.token !== tk) return;
+        const was = JSON.stringify(S.B); take(b);
+        if (!(S.view && S.view.form) && was !== JSON.stringify(b) && !$('.mbg') && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) draw(true);
+      }, e => { if (!e.out) toast('Showing figures from ' + new Date(S.at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. ' + e.message, true); })
+        .finally(() => { reading = null; $('#upd') && ($('#upd').textContent = ''); });
+    }
+    async function fresh() { if (!S.stale) return; await refresh(); if (S.stale) throw new Error('Can\'t read the latest now. Check your connection and try again.'); }
+    let checked = 0;
+    async function checkUpdate() {
+      if (Date.now() - checked < 6e4) return; checked = Date.now();
+      try {
+        const r = await fetch(location.pathname, { cache: 'no-cache' }); if (!r.ok) return;
+        const v = ((await r.text()).match(/<body data-version="([\d.]+)"/) || [])[1]; if (!v) return;
+        const a = v.split('.').map(Number), b = V.split('.').map(Number), i = [0, 1, 2].find(k => a[k] !== b[k]);
+        if (i === undefined || a[i] < b[i] || new URLSearchParams(location.search).get('v') === v) return;
+        if (!(S.view && S.view.form) && !$('.mbg') && !S.writing && !$$('input').some(x => x.value && x.type === 'password')) location.replace(location.pathname + '?v=' + v);
+      } catch (e) { }
+    }
+    const back = () => { checkUpdate(); if (S.token && S.B && Date.now() - S.at > 6e5) { S.stale = true; refresh(); } };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') back(); });
+    window.addEventListener('online', back);
+
+    let tt; function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = bad ? 'bad' : ''; clearTimeout(tt); tt = setTimeout(() => t.classList.add('hidden'), bad ? 7000 : 3500); }
+    const fail = e => { if (!e.out) toast(e.message, true); };
+    /** Runs a button's job once: disabled while it works, errors shown. */
+    const run = (b, fn) => b.onclick = async () => { if (b.disabled) return; b.disabled = true; try { await fn(b); } catch (e) { fail(e); } finally { b.disabled = false; } };
+    function modal(title, body, narrow) {
+      const d = document.createElement('div'); d.className = 'mbg';
+      d.innerHTML = `<div class="modal${narrow ? ' nar' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h2>${esc(title)}</h2><button aria-label="Close">×</button></header><div class="body">${body}</div></div>`;
+      const close = () => d.remove(); $('header button', d).onclick = close; d.onclick = e => { if (e.target === d) close(); }; d.onkeydown = e => { if (e.key === 'Escape') close(); };
+      $('#modals').appendChild(d); $('header button', d).focus(); return { el: d, close };
+    }
+
+    /* ---------- signing in ---------- */
+    const appsBack = '<a class="apps-back" href="../">‹ Apps</a>';
+    const trustBox = () => `<label class="check"><input type="checkbox" id="trust"${st.get(L, 'hr_trust') ? ' checked' : ''}><span><b>Trust this device</b><br><span class="small muted">Stay signed in for 180 days, renewed as you use it, with a copy kept here so the app opens fast. Leave it unticked on a shared computer.</span></span></label>`;
+    function device() {
+      const u = navigator.userAgent, o = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Device';
+      return o + ' · ' + (/Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser');
+    }
+    function signedIn(r, trust) { setToken(r.token, r.trusted); st.set(L, 'hr_email', trust ? r.email : ''); st.set(L, 'hr_trust', trust ? '1' : ''); start(); }
+    function authForm(html, submit) {
+      $('#modals').innerHTML = ''; S.view = null;
+      $('#app').innerHTML = `<div class="card auth">${appsBack}<h1>HR Evaluation</h1>${html}</div>`;
+      const f = $('form'); if (!f) return;
+      f.onsubmit = async e => {
+        e.preventDefault(); const b = $('button', f), er = $('.err', f); b.disabled = true; er.classList.add('hidden');
+        try { await submit(f); } catch (x) { er.textContent = x.message; er.classList.remove('hidden'); } finally { b.disabled = false; }
+      };
+    }
+    function signIn(msg) {
+      dropSnap(); S.B = null; S.stale = false; S.tab = ''; people = null;
+      authForm(`<p class="muted" style="margin-bottom:16px">Terrakonstrukt · Mongrel</p>${msg ? `<p class="note" style="margin-bottom:14px">${esc(msg)}</p>` : ''}
+        <form><label class="f">Email<input type="email" id="em" autocomplete="username" value="${esc(st.get(L, 'hr_email'))}" required></label>
+        <label class="f">Password<input type="password" id="pw" autocomplete="current-password" required></label>${trustBox()}<p class="err hidden" style="margin-bottom:12px"></p>
+        <button class="btn pri">Sign in</button></form><p class="small muted" style="margin-top:14px">First time here, or forgot your password? Ask an admin to send you a sign-in link.</p>`,
+        async () => { const trust = $('#trust').checked; signedIn(await api('signIn', { email: $('#em').value, password: $('#pw').value, trust, device: device() }), trust); });
+    }
+    async function invite(code) {
+      authForm('<p class="muted">Checking your link…</p>');
+      let i; try { i = await api('checkLink', { code }); }
+      catch (e) { authForm(`<p class="err" style="margin:12px 0">${esc(e.message)}</p><form><p class="err hidden"></p><button class="btn pri">Try again</button></form>`, () => invite(code)); return; }
+      history.replaceState(null, '', location.pathname);
+      if (!i.ok) return signIn('This sign-in link has been used or has expired. Sign in, or ask an admin for a new link.');
+      setToken('');
+      authForm(`<p style="margin:6px 0 16px">Hi ${esc(i.name)}. Choose a password; you will sign in with <b>${esc(i.email)}</b>.</p>
+        <form><input type="email" class="hidden" autocomplete="username" value="${esc(i.email)}" readonly><label class="f">New password (at least 8 characters)<input type="password" id="p1" autocomplete="new-password" minlength="8" required></label>
+        <label class="f">Type it again<input type="password" id="p2" autocomplete="new-password" required></label>${trustBox()}<p class="err hidden" style="margin-bottom:12px"></p><button class="btn pri">Save and sign in</button></form>`,
+        async () => { if ($('#p1').value !== $('#p2').value) throw new Error('The two passwords don\'t match.'); const trust = $('#trust').checked; signedIn(await api('setPassword', { code, password: $('#p1').value, trust, device: device() }), trust); });
+    }
+
+    /* ---------- the frame ---------- */
+    const tabs = () => { const m = S.B.me; return [m.staff && ['mine', 'My evaluation'], m.role && ['assess', 'Team reviews'], m.admin && ['results', 'Team results'], m.admin && ['setup', 'Setup']].filter(Boolean); };
+    async function start() {
+      const s = readSnap(); if (s) { S.B = s.B; S.at = s.at; S.stale = true; frame(); refresh(); return; }
+      $('#app').innerHTML = '<div class="top"><a class="apps-top" href="../">‹ Apps</a><div class="brand">HR Evaluation<span>v' + V + '</span></div></div><main><p class="muted">Reading your evaluations…</p></main>';
+      try { take(await api('boot')); frame(); }
+      catch (e) { if (!e.out) { $('main').innerHTML = `<div class="card"><p class="err" style="margin-bottom:12px">${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('main button').onclick = start; } }
+    }
+    function frame() {
+      if (!tabs().some(t => t[0] === S.tab)) { S.tab = (tabs()[0] || [''])[0]; S.view = null; }
+      $('#app').innerHTML = `<div class="top"><a class="apps-top" href="../">‹ Apps</a><div class="brand">HR Evaluation<span>v${V}</span></div>
+        <nav class="nav">${tabs().map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><span id="upd">${reading ? 'Updating…' : ''}</span>
+        <div class="who"><button id="who" aria-haspopup="true">${esc(S.B.me.name)}</button><div class="menu hidden" id="menu"><p class="small muted" style="padding:6px 10px">${esc(S.B.me.email)}</p><button data-m="dev">Your devices</button><button data-m="pw">Change password</button><button data-m="out">Sign out</button></div></div></div><main></main>`;
+      $$('[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.view = null; draw(); });
+      $('#who').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('hidden'); };
+      $('[data-m=dev]').onclick = devices; $('[data-m=pw]').onclick = changePw; $('[data-m=out]').onclick = signOut;
+      draw();
+    }
+    document.addEventListener('click', () => { const m = $('#menu'); if (m) m.classList.add('hidden'); hideTip(); });
+    function draw(keep) {
+      const list = tabs(); if (!list.some(t => t[0] === S.tab)) return frame();
+      if (keep && $$('[data-t]').map(b => b.dataset.t).join() !== list.map(t => t[0]).join()) return frame();
+      $$('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+      hideTip(); const m = $('main');
+      if (S.view && S.view.form) drawForm(m);
+      else if (S.tab === 'mine') drawMine(m); else if (S.tab === 'assess') drawAssess(m); else if (S.tab === 'results') drawResults(m); else if (S.tab === 'setup') drawSetup(m);
+      else m.innerHTML = '<div class="card"><p>Nothing is set up for you here yet. Ask an admin to check your row in Members.</p></div>';
+      if (!keep) scrollTo(0, 0);
+    }
+    const backBtn = t => `<button class="link" id="back">‹ ${esc(t)}</button>`;
+
+    /* ---------- figures shared by the three dashboards ---------- */
+    const rank = c => S.B.cycles.findIndex(x => x.cycle === c);
+    const byCycle = a => a.slice().sort((x, y) => rank(x.cycle) - rank(y.cycle));
+    const title = p => (S.B.positions[p] || {}).title || p;
+    const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    /** The rating given to the same question in an earlier review: same item, or the same wording under another position. */
+    function past(sub, id) {
+      if (!sub) return null;
+      const get = k => typeof sub.items[k] === 'number' ? sub.items[k] : (sub.na || []).indexOf(k) >= 0 ? 'N/A' : null;
+      if (get(id) !== null) return get(id);
+      const q = S.B.qb[id]; if (!q) return null;
+      const k = Object.keys(sub.items).concat(sub.na || []).find(x => { const p = S.B.qb[x]; return p && p.cat === q.cat && norm(p.text) === norm(q.text); });
+      return k ? get(k) : null;
+    }
+    const words = s => [s.comment].concat(Object.values(s.notes || {})).filter(Boolean).join('\n\n');
+    const tile = (v, l) => `<div class="tile"><b class="num">${v}</b><span>${l}</span></div>`;
+
+    /** Lines on one 1-5 axis. pts: [{cycle, pos, vals: [..]}], series: [{name, color, sq}] */
+    function chart(pts, series) {
+      const W = Math.max(320, Math.min(980, ($('main') || {}).clientWidth - 70 || 640)), H = 230, l = 26, r = 16, t = 12, b = 44, n = pts.length;
+      const x = i => n < 2 ? (l + W - r) / 2 : l + 22 + i * (W - l - r - 44) / (n - 1), y = v => t + (5 - v) * (H - t - b) / 4, step = Math.ceil(n * 74 / W);
+      let g = [1, 2, 3, 4, 5].map(v => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#e8e6df"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+      pts.forEach((p, i) => { if ((n - 1 - i) % step === 0) g += `<text x="${x(i)}" y="${H - 24}" text-anchor="middle">${esc(p.cycle)}</text><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(p.pos)}</text>`; });
+      series.forEach((s, k) => {
+        const q = pts.map((p, i) => [i, p.vals[k]]).filter(z => typeof z[1] === 'number');
+        g += `<path d="${q.map((z, i) => (i ? 'L' : 'M') + x(z[0]).toFixed(1) + ' ' + y(z[1]).toFixed(1)).join('')}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
+        g += q.map(z => s.sq ? `<rect x="${x(z[0]) - 5}" y="${y(z[1]) - 5}" width="10" height="10" rx="2" fill="${s.color}" stroke="#fff" stroke-width="2"/>` : `<circle cx="${x(z[0])}" cy="${y(z[1])}" r="6" fill="${s.color}" stroke="#fff" stroke-width="2"/>`).join('');
+      });
+      const w = n < 2 ? 120 : (W - l - r - 44) / (n - 1);
+      g += pts.map((p, i) => `<rect class="hit" tabindex="0" x="${Math.max(l, x(i) - w / 2)}" y="${t}" width="${Math.min(W - r, x(i) + w / 2) - Math.max(l, x(i) - w / 2)}" height="${H - t - b}" data-tip="${esc(p.cycle + ' · ' + title(p.pos) + '\n' + series.map((s, k) => s.name + ': ' + f2(p.vals[k])).join('\n'))}"/>`).join('');
+      return (series.length > 1 ? `<div class="legend">${series.map(s => `<span><i class="${s.sq ? 'sq' : ''}" style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : '') +
+        `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weighted score per review cycle">${g}</svg>`;
+    }
+    const hideTip = () => $('#tip').classList.add('hidden');
+    function showTip(e) {
+      const h = e.target.closest && e.target.closest('[data-tip]'), tip = $('#tip'); if (!h) return hideTip();
+      tip.textContent = h.dataset.tip; tip.classList.remove('hidden');
+      const b = h.getBoundingClientRect(), w = tip.offsetWidth; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px'; tip.style.top = Math.max(8, b.top - tip.offsetHeight - 4) + 'px';
+    }
+    ['pointerover', 'focusin'].forEach(v => document.addEventListener(v, showTip)); document.addEventListener('scroll', hideTip, true);
+
+    /** One row per category, two marks on a 1-5 track, and the gap between them. a = compared with, b = the main one. */
+    function catDots(a, b, A, B) {
+      const p = v => ((v - 1) / 4 * 100).toFixed(1) + '%', rows = S.B.cats.filter(c => typeof b[c] === 'number' || typeof a[c] === 'number');
+      const mark = (s, v) => typeof v === 'number' ? `<i class="${s.cls || ''}" style="left:${p(v)};background:${s.color};border-color:${s.color}"></i>` : '';
+      const any = rows.some(c => typeof a[c] === 'number');
+      return `<div class="legend">${any ? `<span><i class="${A.cls || ''}" style="background:${A.color};border-color:${A.color}"></i>${esc(A.name)}</span>` : ''}<span><i class="${B.cls || ''}" style="background:${B.color}"></i>${esc(B.name)}</span></div>
+        <div class="dots">${rows.map(c => `<div class="dot" data-tip="${esc(c + (any ? '\n' + A.name + ': ' + f2(a[c]) : '') + '\n' + B.name + ': ' + f2(b[c]))}"><span>${esc(c)}</span><div class="track">${mark(A, a[c])}${mark(B, b[c])}</div><span class="num r nw">${f2(b[c])} ${typeof a[c] === 'number' && typeof b[c] === 'number' ? diff(b[c] - a[c]) : ''}</span></div>`).join('')}</div>`;
+    }
+    /** Questions whose rating moved most between two reviews by the same person. */
+    function moved(prev, cur) {
+      const a = Object.keys(cur.items).map(id => ({ id, now: cur.items[id], was: past(prev, id) })).filter(x => typeof x.was === 'number' && x.was !== x.now).sort((x, y) => Math.abs(y.now - y.was) - Math.abs(x.now - x.was)).slice(0, 8);
+      if (!a.length) return `<p class="muted">${prev.pos !== cur.pos ? 'The questions changed with the position, so there is nothing to compare one to one.' : 'No rating changed.'}</p>`;
+      return `<div class="list">${a.map(x => `<div class="sp"><div>${esc((S.B.qb[x.id] || {}).text || x.id)}<div class="small muted">${esc((S.B.qb[x.id] || {}).cat || '')}: ${x.was} → ${x.now}</div></div><b>${diff(x.now - x.was)}</b></div>`).join('')}</div>`;
+    }
+    /** Category scores for every cycle: the table behind the charts. */
+    const catTable = rows => `<div class="tw"><table><thead><tr><th>Category</th>${rows.map(r => `<th class="r nw">${esc(r.cycle)}<br>${esc(r.pos)}</th>`).join('')}</tr></thead><tbody>${S.B.cats.map(c => `<tr><td>${esc(c)}</td>${rows.map(r => `<td class="r num">${f2(r.cats[c])}</td>`).join('')}</tr>`).join('')}
+      <tr><td><b>Weighted score</b></td>${rows.map(r => `<td class="r num"><b>${f2(r.weighted)}</b></td>`).join('')}</tr></tbody></table></div>`;
+    const plans = dev => dev.length ? `<div class="list">${byCycle(dev).reverse().map(d => { const g = d.type === 'Future Goal', row = (k, v) => v ? `<span>${k}</span><div class="pre">${esc(v)}</div>` : '';
+      return `<div><b>${esc(d.a || (g ? 'Goal' : 'Development plan'))}</b> <span class="small muted">${g ? 'Goal' : 'Development plan'}, ${esc(d.cycle)}</span><div class="plan">${g ? row('Timeline', d.b) + row('How', d.c) : row('Strengths', d.b) + row('Challenges', d.c) + row('Action plan', d.d)}</div></div>`; }).join('')}</div>` : '<p class="muted">None written yet.</p>';
+    function openReview(s) {
+      const ids = Object.keys(s.items).concat(s.na || []);
+      modal((s.type === 'Self' ? 'Self review' : 'Review') + ', ' + s.cycle, `<p class="muted" style="margin-bottom:14px">${esc(s.member)} · ${esc(title(s.pos))} · ${day(s.date)}${s.type !== 'Self' ? ' · by ' + esc(s.reviewer) + ' (' + esc(s.type) + ')' : ''} · weighted score <b>${f2(s.weighted)}</b></p>` +
+        S.B.cats.map(c => { const q = ids.filter(i => (S.B.qb[i] || {}).cat === c).sort((a, b) => S.B.qb[a].seq - S.B.qb[b].seq); return q.length ? `<h3 style="margin-top:16px">${esc(c)} <span class="muted num">${f2(s.cats[c])}</span></h3><div class="list">${q.map(i => `<div class="sp"><span>${esc(S.B.qb[i].text)}</span><b class="num">${typeof s.items[i] === 'number' ? s.items[i] : 'N/A'}</b></div>`).join('')}</div>` : ''; }).join('') +
+        (words(s) ? `<h3 style="margin:18px 0 4px">Comments</h3><p class="pre">${esc(words(s))}</p>` : ''));
+    }
+    const reviewList = subs => `<div class="tw"><table><thead><tr><th>Cycle</th><th>Position</th><th>Submitted</th><th class="r">Score</th></tr></thead><tbody>${byCycle(subs).reverse().map(s => `<tr><td class="nw"><button class="link" data-open="${esc(s.id)}">${esc(s.cycle)}</button></td><td>${esc(title(s.pos))}</td><td class="nw">${day(s.date)}</td><td class="r num">${f2(s.weighted)}</td></tr>`).join('')}</tbody></table></div>`;
+    const wireOpen = subs => $$('[data-open]').forEach(b => b.onclick = () => openReview(subs.find(s => s.id === b.dataset.open)));
+    const promoNote = subs => new Set(subs.map(s => s.pos)).size > 1 ? '<p class="small muted" style="margin-top:10px">Each position has its own questions, so a change across a promotion isn\'t like for like.</p>' : '';
+
+    /** Progress of one person as scored by one reviewer (themselves, or the assessor looking at it). */
+    function progress(all, extra) {
+      const subs = byCycle(all), n = subs.length, cur = subs[n - 1], prev = subs[n - 2], ex = extra || [];
+      const cycles = [...new Set(subs.map(s => s.cycle).concat(ex.map(r => r.cycle)))].sort((a, b) => rank(a) - rank(b));
+      const pts = cycles.map(c => { const s = subs.find(x => x.cycle === c), r = ex.find(x => x.cycle === c); return { cycle: c, pos: s ? s.pos : '', vals: [s ? s.weighted : null, r ? r.weighted : null] }; });
+      const series = [{ name: S.tab === 'mine' ? 'Your self review' : 'Your score', color: 'var(--self)' }].concat(ex.length ? [{ name: 'Assessor average', color: 'var(--assess)', sq: true }] : []);
+      return `<div class="tiles">${tile(f2(cur.weighted), 'Latest score, ' + esc(cur.cycle))}${tile(prev ? diff(cur.weighted - prev.weighted) : '–', prev ? 'Since ' + esc(prev.cycle) : 'Since last review')}${tile(n > 2 ? diff(cur.weighted - subs[0].weighted) : '–', n > 2 ? 'Since the first, ' + esc(subs[0].cycle) : 'Since the first review')}${tile(n, n === 1 ? 'Review so far' : 'Reviews so far')}</div>
+        <div class="card"><h2>Progress</h2><p class="muted">Weighted score out of 5 for each cycle, with the position held.</p>${chart(pts, series)}${n < 2 ? '<p class="small muted">A line appears from the second review.</p>' : promoNote(subs)}</div>
+        <div class="${prev ? 'two' : ''}"><div class="card"><h2>Categories</h2><p class="muted">${prev ? esc(cur.cycle) + ' against ' + esc(prev.cycle) : esc(cur.cycle)}</p>${catDots(prev ? prev.cats : {}, cur.cats, { name: prev ? prev.cycle : '', color: 'var(--self)', cls: 'ho' }, { name: cur.cycle, color: 'var(--self)' })}</div>
+        ${prev ? `<div class="card"><h2>What changed most</h2><p class="muted">Questions rated differently from ${esc(prev.cycle)}.</p>${moved(prev, cur)}</div>` : ''}</div>
+        ${n > 1 ? `<div class="card"><h2>All cycles</h2><p class="muted">Average rating per category.</p>${catTable(subs)}</div>` : ''}`;
+    }
+    /** One line per open cycle: start, continue the draft, or change what was sent. */
+    function openCycles(kind, m, subs) {
+      const open = S.B.cycles.filter(c => c.open), who = kind === 'SELF' ? 'your self review' : 'your review of ' + m.short;
+      return open.map(c => {
+        const f = { kind, member: m.name, cycle: c.cycle }, done = subs.find(s => s.cycle === c.cycle), dr = getDraft(f);
+        if (!m.held.length) return `<div class="card todo"><div><h2>${esc(c.cycle)}</h2><p class="muted">There are no questions yet for ${esc(title(m.pos) || 'this position')}.</p></div></div>`;
+        return `<div class="card todo"><div><h2>${esc(c.cycle)} is open</h2><p class="muted">${dr ? 'You have a draft of ' + esc(who) + ' on this device.' : done ? 'Sent ' + day(done.date) + '. You can still change it while the cycle is open.' : esc(who.charAt(0).toUpperCase() + who.slice(1)) + ' isn\'t in yet.'}</p></div>
+          <button class="btn ${done && !dr ? '' : 'pri'}" data-start="${esc(c.cycle)}">${dr ? 'Continue draft' : done ? 'Change review' : 'Start review'}</button></div>`;
+      }).join('');
+    }
+    const wireStart = (kind, name) => $$('[data-start]').forEach(b => run(b, async () => { await fresh(); startForm(kind, name, b.dataset.start); }));
+
+    /* ---------- My evaluation ---------- */
+    function drawMine(m) {
+      const M = S.B.mine; if (!M) { m.innerHTML = '<div class="card"><p>Your row wasn\'t found in Members. Ask an admin.</p></div>'; return; }
+      const rel = byCycle(M.released), last = rel[rel.length - 1], own = last && M.subs.find(s => s.cycle === last.cycle);
+      m.innerHTML = `<div class="head"><div><h1>${esc(M.name)}</h1><p class="muted">${esc(title(M.pos))}${M.since ? ' since ' + day(M.since) : ''}</p></div></div>${openCycles('SELF', M, M.subs)}
+        ${M.subs.length ? progress(M.subs, rel) : '<div class="card"><p class="muted">Your scores and progress appear here after your first self review.</p></div>'}
+        ${last ? `<div class="card"><h2>Assessor results, ${esc(last.cycle)}</h2><p class="muted">Your ratings beside the average of your assessors. Overall: <b class="num">${f2(last.weighted)}</b></p>
+          ${catDots(own ? own.cats : {}, last.cats, { name: 'You', color: 'var(--self)' }, { name: 'Assessor average', color: 'var(--assess)', cls: 'sq' })}
+          ${last.comments.length ? `<h3 style="margin-top:20px">Comments</h3><div class="list">${last.comments.map(c => `<div class="pre">${esc(c)}</div>`).join('')}</div>` : ''}</div>` : ''}
+        ${M.subs.length ? `<div class="card"><h2>Your past reviews</h2><p class="muted">Open one to see every answer.</p>${reviewList(M.subs)}</div>` : ''}
+        <div class="two"><div class="card"><h2>Development plans and goals</h2><p class="muted">From your self reviews, newest first.</p>${plans(M.dev)}</div>
+        <div class="card"><h2>Positions held</h2><div class="list">${M.history.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(h => `<div class="sp"><span>${esc(title(h.pos))}</span><span class="muted">${day(h.date)}</span></div>`).join('') || '<p class="muted">None recorded.</p>'}</div></div></div>`;
+      wireStart('SELF', M.name); wireOpen(M.subs);
+    }
+
+    /* ---------- Team reviews (assessor): only what this person wrote ---------- */
+    function drawAssess(m) {
+      const A = S.B.assess, p = S.view && A.members.find(x => x.name === S.view.member);
+      if (p) {
+        const subs = A.subs.filter(s => s.member === p.name), said = byCycle(subs).reverse().filter(words);
+        m.innerHTML = `<div>${backBtn('Team reviews')}<h1>${esc(p.name)}</h1><p class="muted">${esc(title(p.pos))}${p.since ? ' since ' + day(p.since) : ''}. These are only the ratings you gave.</p></div>${openCycles('LEAD', p, subs)}
+          ${subs.length ? progress(subs) + `<div class="two"><div class="card"><h2>Your past reviews</h2><p class="muted">Open one to see every answer.</p>${reviewList(subs)}</div><div class="card"><h2>What you wrote</h2>${said.length ? `<div class="list">${said.map(s => `<div><b>${esc(s.cycle)}</b><p class="pre">${esc(words(s))}</p></div>`).join('')}</div>` : '<p class="muted">No comments yet.</p>'}</div></div>` : '<div class="card"><p class="muted">You haven\'t reviewed them yet. Progress appears here after your first review.</p></div>'}`;
+        $('#back').onclick = () => { S.view = null; draw(); }; wireStart('LEAD', p.name); wireOpen(subs); return;
+      }
+      const open = S.B.cycles.filter(c => c.open).map(c => c.cycle);
+      const left = open.reduce((n, c) => n + A.members.filter(x => x.held.length && !A.subs.some(s => s.member === x.name && s.cycle === c)).length, 0);
+      m.innerHTML = `<div><h1>Team reviews</h1><p class="muted">You review as ${esc(S.B.me.role)}. ${open.length ? (left ? plural(left, 'review') + ' still to send for ' + esc(open.join(', ')) + '.' : 'All your reviews for ' + esc(open.join(', ')) + ' are in.') : 'No review cycle is open.'}</p></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Team member</th>${open.map(c => `<th class="nw">${esc(c)}</th>`).join('')}<th class="r">Your last score</th><th class="r">Change</th></tr></thead><tbody>${A.members.map((x, i) => {
+          const s = byCycle(A.subs.filter(z => z.member === x.name)), a = s[s.length - 1], b = s[s.length - 2];
+          return `<tr><td><button class="link" data-p="${i}">${esc(x.name)}</button><div class="small muted">${esc(title(x.pos))}</div></td>${open.map(c => `<td>${s.some(z => z.cycle === c) ? '<span class="pill ok">✓ Sent</span>' : getDraft({ kind: 'LEAD', member: x.name, cycle: c }) ? '<span class="pill wait">Draft</span>' : x.held.length ? '<span class="pill">Not yet</span>' : '<span class="small muted">No questions</span>'}</td>`).join('')}<td class="r num nw">${a ? f2(a.weighted) + `<div class="small muted">${esc(a.cycle)}</div>` : '–'}</td><td class="r">${b ? diff(a.weighted - b.weighted) : '–'}</td></tr>`;
+        }).join('')}</tbody></table></div></div>`;
+      $$('[data-p]').forEach(b => b.onclick = () => { S.view = { member: A.members[+b.dataset.p].name }; draw(); });
+    }
+
+    /* ---------- Team results (admin) ---------- */
+    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    function assessor(subs) {      // same rule as the server and the Overview tab: each role averaged, then the roles
+      const over = g => avg(S.B.admin.roles.map(r => avg(subs.filter(s => s.type === r).map(g).filter(v => typeof v === 'number'))).filter(v => v !== null)), cats = {};
+      S.B.cats.forEach(c => { const v = over(s => s.cats[c]); if (v !== null) cats[c] = v; }); return { weighted: over(s => s.weighted), cats, n: subs.length };
+    }
+    function cycleFacts(name, c) { const s = S.B.admin.subs.filter(x => x.member === name && x.cycle === c), lead = s.filter(x => x.type !== 'Self'); return { cycle: c, self: s.find(x => x.type === 'Self'), lead, a: assessor(lead) }; }
+    const isOut = (n, c) => S.B.admin.releases.some(r => r.member === n && r.cycle === c);
+    function defaultCycle() { const w = S.B.cycles.filter(c => S.B.admin.subs.some(s => s.cycle === c.cycle)), o = S.B.cycles.filter(c => c.open); return ((o[o.length - 1] || w[w.length - 1] || S.B.cycles[S.B.cycles.length - 1]) || {}).cycle || ''; }
+    function drawResults(m) {
+      const A = S.B.admin, p = S.view && S.view.member && A.members.find(x => x.name === S.view.member); if (p) return drawPerson(m, p);
+      const v = S.view = Object.assign({ cycle: defaultCycle() }, S.view), c = v.cycle;
+      const list = A.members.filter(x => x.status === 'Active' || (v.left && x.status !== 'Reviewer only' && A.subs.some(s => s.member === x.name))).map(x => Object.assign({ m: x }, cycleFacts(x.name, c)));
+      const act = list.filter(x => x.m.status === 'Active' && (S.B.live.indexOf(x.m.pos) >= 0 || x.self || x.lead.length)), noSelf = act.filter(x => !x.self).length, noLead = act.filter(x => !x.lead.length).length;
+      m.innerHTML = `<div class="head"><div><h1>Team results</h1><p class="muted">Self reviews beside the assessor average. Open a person for the full picture.</p></div><label class="small muted">Cycle<select id="cy">${S.B.cycles.slice().reverse().map(x => `<option${x.cycle === c ? ' selected' : ''}>${esc(x.cycle)}</option>`).join('')}</select></label></div>
+        <div class="tiles">${tile(act.length - noSelf + ' / ' + act.length, 'Self reviews in')}${tile(act.length - noLead + ' / ' + act.length, 'Have an assessor review')}</div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Team member</th><th class="r">Self</th><th class="r">Assessor avg</th><th class="r">Difference</th><th class="r hm">Assessors</th><th>Released</th></tr></thead><tbody>${list.map((x, i) => `<tr><td><button class="link" data-p="${i}">${esc(x.m.name)}</button><div class="small muted">${esc(title(x.m.pos))}${x.m.status !== 'Active' ? ' · ' + esc(x.m.status) : ''}</div></td>
+          <td class="r num">${x.self ? f2(x.self.weighted) : '<span class="pill">Not yet</span>'}</td><td class="r num">${f2(x.a.weighted)}</td><td class="r">${x.self && x.a.weighted !== null ? diff(x.a.weighted - x.self.weighted) : '–'}</td><td class="r num hm">${x.a.n}</td><td>${isOut(x.m.name, c) ? '<span class="pill ok">✓ Yes</span>' : '<span class="muted">No</span>'}</td></tr>`).join('')}</tbody></table></div>
+          <label class="check" style="margin:14px 0 0"><input type="checkbox" id="left"${v.left ? ' checked' : ''}><span>Include people who left</span></label></div>`;
+      $('#cy').onchange = e => { v.cycle = e.target.value; draw(true); }; $('#left').onchange = e => { v.left = e.target.checked; draw(true); };
+      $$('[data-p]').forEach(b => b.onclick = () => { S.view = Object.assign({}, v, { member: list[+b.dataset.p].m.name }); draw(); });
+    }
+    function drawPerson(m, p) {
+      const A = S.B.admin, all = A.subs.filter(s => s.member === p.name), cycles = [...new Set(all.map(s => s.cycle))].sort((a, b) => rank(a) - rank(b)), facts = cycles.map(c => cycleFacts(p.name, c));
+      const c = cycles.indexOf(S.view.cycle) >= 0 ? S.view.cycle : cycles[cycles.length - 1], x = facts.find(f => f.cycle === c), posOf = f => (f.self || f.lead[0]).pos;
+      const head = `<div class="head"><div>${backBtn('Team results')}<h1>${esc(p.name)}</h1><p class="muted">${esc(title(p.pos))}${p.start ? ' · started ' + day(p.start) : ''}${p.status !== 'Active' ? ' · ' + esc(p.status) : ''}</p></div>${x ? `<label class="small muted">Cycle<select id="cy">${cycles.slice().reverse().map(z => `<option${z === c ? ' selected' : ''}>${esc(z)}</option>`).join('')}</select></label>` : ''}</div>`;
+      const bye = () => { $('#back').onclick = () => { S.view = { cycle: S.view.cycle, left: S.view.left }; draw(); }; };
+      if (!x) { m.innerHTML = head + '<div class="card"><p class="muted">No reviews yet.</p></div>'; return bye(); }
+      const ids = {}; x.lead.forEach(s => Object.keys(s.items).forEach(i => ids[i] = 1));
+      const gaps = x.self ? Object.keys(ids).map(i => ({ i, me: x.self.items[i], as: assessor(x.lead.map(s => ({ type: s.type, cats: {}, weighted: s.items[i] }))).weighted })).filter(g => typeof g.me === 'number' && g.as !== null && Math.abs(g.as - g.me) >= .5).sort((a, b) => Math.abs(b.as - b.me) - Math.abs(a.as - a.me)).slice(0, 8) : [];
+      const said = x.lead.concat(x.self || []).filter(words), out = isOut(p.name, c);
+      m.innerHTML = head + `<div class="tiles">${tile(x.self ? f2(x.self.weighted) : '–', 'Self, ' + esc(c))}${tile(f2(x.a.weighted), 'Assessor average')}${tile(x.self && x.a.weighted !== null ? diff(x.a.weighted - x.self.weighted) : '–', 'Difference')}${tile(x.a.n, 'Assessor reviews')}</div>
+        ${x.lead.length ? `<div class="card todo"><div><h2>${out ? 'Released to ' + esc(p.short || p.name) : 'Not visible to ' + esc(p.short || p.name)}</h2><p class="muted">${out ? 'They see the assessor averages and comments for ' + esc(c) + ', without names.' : 'Release ' + esc(c) + ' to show them the assessor averages and comments, without names.'}</p></div><button class="btn" id="rel">${out ? 'Hide again' : 'Release ' + esc(c)}</button></div>` : ''}
+        <div class="card"><h2>Progress</h2><p class="muted">Weighted score out of 5 for each cycle, with the position held.</p>${chart(facts.map(f => ({ cycle: f.cycle, pos: posOf(f), vals: [f.self ? f.self.weighted : null, f.a.weighted] })), [{ name: 'Self', color: 'var(--self)' }, { name: 'Assessor average', color: 'var(--assess)', sq: true }])}${promoNote(facts.map(f => ({ pos: posOf(f) })))}</div>
+        <div class="two"><div class="card"><h2>Categories, ${esc(c)}</h2><p class="muted">The figure is the assessor average, with its difference from self.</p>${x.lead.length ? catDots(x.self ? x.self.cats : {}, x.a.cats, { name: 'Self', color: 'var(--self)' }, { name: 'Assessor average', color: 'var(--assess)', cls: 'sq' }) : catDots({}, x.self.cats, { name: '' }, { name: 'Self', color: 'var(--self)' })}</div>
+        <div class="card"><h2>Who assessed, ${esc(c)}</h2><p class="muted">Open one to see every answer.</p><div class="tw"><table><thead><tr><th>Reviewer</th><th>As</th><th class="r">Score</th></tr></thead><tbody>${(x.self ? [x.self] : []).concat(x.lead).map(s => `<tr><td><button class="link" data-open="${esc(s.id)}">${esc(s.reviewer)}</button><div class="small muted">${day(s.date)}</div></td><td>${esc(s.type)}</td><td class="r num">${f2(s.weighted)}</td></tr>`).join('')}</tbody></table></div></div></div>
+        <div class="two"><div class="card"><h2>Largest differences</h2><p class="muted">Questions half a point or more apart, assessors against self.</p>${gaps.length ? `<div class="list">${gaps.map(g => `<div class="sp"><div>${esc((S.B.qb[g.i] || {}).text || g.i)}<div class="small muted">${esc((S.B.qb[g.i] || {}).cat || '')}: self ${g.me}, assessors ${f2(g.as)}</div></div><b>${diff(g.as - g.me)}</b></div>`).join('')}</div>` : `<p class="muted">${x.self && x.lead.length ? 'None.' : 'Needs both a self review and an assessor review.'}</p>`}</div>
+        <div class="card"><h2>Comments, ${esc(c)}</h2>${said.length ? `<div class="list">${said.map(s => `<div><b>${esc(s.reviewer)}</b> <span class="small muted">${esc(s.type)}</span><p class="pre">${esc(words(s))}</p></div>`).join('')}</div>` : '<p class="muted">None.</p>'}</div></div>
+        <div class="card"><h2>Assessor average by category</h2>${facts.some(f => f.lead.length) ? catTable(facts.filter(f => f.lead.length).map(f => ({ cycle: f.cycle, pos: posOf(f), cats: f.a.cats, weighted: f.a.weighted }))) : '<p class="muted">No assessor reviews yet.</p>'}</div>
+        <div class="two"><div class="card"><h2>Development plans and goals</h2><p class="muted">From their self reviews, newest first.</p>${plans(A.dev.filter(d => d.member === p.name))}</div><div class="card"><h2>Positions held</h2><div class="list">${A.history.filter(h => h.member === p.name).sort((a, b) => a.date < b.date ? 1 : -1).map(h => `<div class="sp"><span>${esc(title(h.pos))}</span><span class="muted">${day(h.date)}</span></div>`).join('')}</div></div></div>`;
+      bye(); wireOpen(all); $('#cy').onchange = e => { S.view.cycle = e.target.value; draw(true); };
+      if ($('#rel')) run($('#rel'), async () => { await fresh(); const r = await api('release', { member: p.name, cycle: c, on: !out }); S.B.admin.releases = r; if (S.B.mine) refresh(); else saveSnap(); draw(true); toast(out ? 'Hidden from ' + (p.short || p.name) + '.' : 'Released to ' + (p.short || p.name) + '.'); });
+    }
+
+    /* ---------- Setup (admin) ---------- */
+
+    function drawSetup(m) {
+      m.innerHTML = `<div><h1>Setup</h1><p class="muted">Add people, change positions and edit questions in the HR Evaluation spreadsheet.</p></div>
+        <div class="card"><div class="todo" style="margin-bottom:8px"><div><h2>Review cycles</h2><p class="muted">People can answer and change reviews only while a cycle is open.</p></div><button class="btn sm" id="newc">New cycle</button></div>
+        <div class="tw"><table><tbody>${S.B.cycles.slice().reverse().map(c => `<tr><td><b>${esc(c.cycle)}</b><div class="small muted">${esc(c.note)}</div></td><td>${c.open ? '<span class="pill ok">✓ Open</span>' : '<span class="pill">Closed</span>'}</td><td class="r"><button class="btn sm" data-c="${esc(c.cycle)}" data-on="${c.open ? '' : 1}">${c.open ? 'Close' : 'Open'}</button></td></tr>`).join('')}</tbody></table></div></div>
+        <div class="card"><h2>People</h2><p class="muted">Access follows Members. A sign-in link lets someone choose a password; sending one again clears the old password.</p><div id="ppl"><p class="muted">Reading…</p></div></div>`;
+      const cyc = async a => { await fresh(); const r = await api('saveCycle', a); take(r.boot); draw(true); toast(r.warn || 'Saved.', !!r.warn); };
+      $$('[data-c]').forEach(b => run(b, () => cyc({ cycle: b.dataset.c, open: !!b.dataset.on })));
+      $('#newc').onclick = () => {
+        const d = modal('New review cycle', '<label class="f">Year and month, like 2027-03<input type="text" id="cn" maxlength="7" inputmode="numeric"></label><label class="f">Note for admins (optional)<input type="text" id="ct" maxlength="200"></label><button class="btn pri">Add and open</button>', true);
+        $('#cn').focus(); run($('.pri', d.el), async () => { await cyc({ cycle: $('#cn', d.el).value.trim(), note: $('#ct', d.el).value, open: true, isNew: true }); d.close(); });
+      };
+      const show = l => { people = l; const box = $('#ppl'); if (!box) return;
+        box.innerHTML = `<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Access</th><th>Sign-in</th><th></th></tr></thead><tbody>${l.map((p, i) => `<tr><td><b>${esc(p.name)}</b><div class="small muted">${esc(p.email || 'No email in Members')}</div></td><td>${p.admin ? '<span class="pill">Admin</span> ' : ''}${esc(p.access)}</td><td class="nw">${p.hasPw ? '<span class="pill ok">✓ Password set</span>' : p.linkUntil ? '<span class="pill wait">Link sent</span>' : '<span class="muted">No password yet</span>'}<div class="small muted">${p.lastLogin ? 'Last in ' + esc(p.lastLogin) : p.linkUntil ? 'Valid until ' + esc(p.linkUntil) : ''}</div></td>
+          <td class="r nw">${p.self ? '<span class="muted">You</span>' : p.email ? `<button class="btn sm" data-l="${i}">${p.hasPw ? 'Reset password' : 'Send link'}</button> <button class="btn sm" data-a="${i}">${p.admin ? 'Remove admin' : 'Make admin'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+        const sure = (t, text, go) => { const d = modal(t, `<p style="margin-bottom:16px">${esc(text)}</p><button class="btn pri">${esc(t)}</button>`, true); run($('.pri', d.el), async () => { await go(); d.close(); }); };
+        $$('[data-l]').forEach(b => b.onclick = () => { const p = l[+b.dataset.l]; sure(p.hasPw ? 'Reset password' : 'Send sign-in link', p.hasPw ? `${p.name}'s password is cleared and they are signed out everywhere. A new link goes to ${p.email}.` : `A link to choose a password goes to ${p.email}. It works once, for 7 days.`, async () => {
+          const r = await api('sendLink', { email: p.email }); show(r.people);
+          modal('Sign-in link', `<p style="margin-bottom:10px">${r.res.emailed ? 'Emailed to ' + esc(r.res.email) + '.' : 'It could not be emailed: ' + esc(r.res.error)} You can also copy it:</p><input type="text" readonly value="${esc(r.res.url)}" onfocus="this.select()">`, true); }); });
+        $$('[data-a]').forEach(b => b.onclick = () => { const p = l[+b.dataset.a]; sure(p.admin ? 'Remove admin' : 'Make admin', p.admin ? `${p.name} will no longer see everyone's results.` : `${p.name} will see everyone's results, including every assessor's scores and comments, and can release them.`, async () => show(await api('setAdmin', { email: p.email, on: !p.admin }))); });
+      };
+      if (people) show(people); api('people', {}, true).then(show, e => { if ($('#ppl') && !people) $('#ppl').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+    }
+
+    /* ---------- answering a review ---------- */
+    const newKey = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => ('0' + b.toString(16)).slice(-2)).join('');
+    function startForm(kind, name, cycle) {
+      const M = kind === 'SELF' ? S.B.mine : S.B.assess.members.find(x => x.name === name), subs = kind === 'SELF' ? M.subs : S.B.assess.subs.filter(s => s.member === name);
+      const base = { kind, member: name, cycle }, now = subs.find(s => s.cycle === cycle);
+      let f = getDraft(base);
+      if (f && M.held.indexOf(f.pos) < 0) f = null;
+      if (!f) {
+        f = Object.assign(base, { pos: M.at[cycle] || M.held[M.held.length - 1], scores: {}, note: '', overall: '', dev: [{}], goals: [{}], key: newKey() });
+        if (now) {
+          f.pos = now.pos; Object.keys(now.items).forEach(i => f.scores[i] = String(now.items[i])); (now.na || []).forEach(i => f.scores[i] = 'N/A');
+          f.note = Object.values(now.notes || {}).join('\n\n'); f.overall = now.comment || '';
+          if (kind === 'SELF') { const d = M.dev.filter(x => x.cycle === cycle); f.dev = d.filter(x => x.type !== 'Future Goal').map(x => ({ competency: x.a, strengths: x.b, challenges: x.c, action: x.d })); f.goals = d.filter(x => x.type === 'Future Goal').map(x => ({ goal: x.a, timeline: x.b, how: x.c })); if (!f.dev.length) f.dev = [{}]; if (!f.goals.length) f.goals = [{}]; }
+        }
+      }
+      S.view = { form: f, member: name, M, was: !!now, prev: byCycle(subs.filter(s => rank(s.cycle) < rank(cycle))).pop() }; draw();
+    }
+    const asked = f => S.B.ask[f.pos] || {}, allQ = f => S.B.cats.reduce((a, c) => a.concat(asked(f)[c] || []), []);
+    function keep(f) { const t = JSON.stringify(f), a = trusted() ? L : T; if (!st.set(a, draftKey(f), t)) toast('This device can\'t keep a draft. Send the review before you leave this page.', true); }
+    function drawForm(m) {
+      const v = S.view, f = v.form, p = v.prev, self = f.kind === 'SELF', short = v.M.short || f.member, Q = asked(f), scale = S.B.scale, w = (S.B.positions[f.pos] || {}).weights || {};
+      const dev = self && p ? S.B.mine.dev.filter(d => d.cycle === p.cycle) : [];
+      const lastSaid = t => t ? `<div class="small muted" style="margin:-4px 0 12px"><b>Last time (${esc(p.cycle)}):</b> <span class="pre">${esc(t)}</span></div>` : '';
+      const area = (k, l, val) => `<label class="f">${l}<textarea data-k="${k}" maxlength="5000">${esc(val)}</textarea></label>`;
+      m.innerHTML = `<div>${backBtn('Back, keep as draft')}<h1>${self ? 'Self review' : 'Review of ' + esc(f.member)}, ${esc(f.cycle)}</h1><p class="muted">${self ? 'Rate yourself honestly for your current position.' : 'Rate them for the position below.'} 1 is lowest, 5 is highest. Choose N/A only if it doesn't apply.</p></div>
+        <div class="card"><div class="pick"><label class="small muted">Position reviewed<select id="fp">${v.M.held.map(x => `<option value="${esc(x)}"${x === f.pos ? ' selected' : ''}>${esc(title(x))}</option>`).join('')}</select></label></div>
+        <p class="small muted" style="margin-top:10px">${p ? `Your ratings from ${esc(p.cycle)} (${esc(title(p.pos))}) are shown for reference, with a dashed outline.${p.pos !== f.pos ? ' Questions new to this position have none.' : ''}` : 'This is ' + (self ? 'your first review' : 'your first review of ' + esc(short)) + ', so there are no earlier ratings to show.'}</p></div>
+        ${S.B.cats.filter(c => (Q[c] || []).length).map(c => `<section class="card"><div class="t" style="display:flex;justify-content:space-between;gap:12px"><h2>${esc(c)}</h2><span class="small muted nw">${w[c] ? Math.round(w[c] * 100) + '% of the score' : 'Not scored'}${p && typeof p.cats[c] === 'number' ? ' · last ' + f2(p.cats[c]) : ''}</span></div>
+          ${Q[c].map(q => { const was = past(p, q.id); return `<div class="q" data-q="${esc(q.id)}"><div class="t"><p id="t-${esc(q.id)}">${esc(q.text)}</p>${was !== null ? `<span class="small muted nw">Last: ${was}</span>` : ''}</div>
+            <div class="rate" role="group" aria-labelledby="t-${esc(q.id)}" style="--n:${scale.length};--m:${Math.ceil(scale.length / 2)}">${scale.map(x => `<button type="button" data-v="${esc(x)}" class="${String(was) === x ? 'was ' : ''}${f.scores[q.id] === x ? 'on' : ''}" aria-pressed="${f.scores[q.id] === x}">${esc(x)}</button>`).join('')}</div></div>`; }).join('')}</section>`).join('')}
+        <section class="card"><h2 style="margin-bottom:12px">Comments</h2>${area('note', 'About the ratings above (optional)', f.note)}${p ? lastSaid(Object.values(p.notes || {}).join('\n\n')) : ''}${area('overall', self ? 'Anything else you would like to add (optional)' : 'Overall assessment, strengths, areas to improve and recommendations', f.overall)}${p ? lastSaid(p.comment) : ''}</section>
+        ${self ? `<section class="card"><h2>Development plans</h2><p class="muted">Competencies you want to develop. Leave blank if none.</p><div id="dv"></div></section><section class="card"><h2>Future goals</h2><p class="muted">Where you want to be, and how you plan to get there.</p><div id="gl"></div></section>${dev.length ? `<section class="card"><h2>What you wrote in ${esc(p.cycle)}</h2><p class="muted">For reference.</p>${plans(dev)}</section>` : ''}` : ''}
+        <div class="bar"><div class="p"><span class="small" id="cnt"></span><div class="prog"><i></i></div></div><button class="btn pri" id="send">${v.was ? 'Send changes' : 'Send review'}</button></div>`;
+      const count = () => { const q = allQ(f), n = q.filter(x => scale.indexOf(f.scores[x.id]) >= 0).length; $('#cnt').textContent = n + ' of ' + q.length + ' rated'; $('.prog i').style.width = (q.length ? n / q.length * 100 : 0) + '%'; return q.length - n; };
+      const changed = () => { f.at = Date.now(); keep(f); };
+      const group = (box, arr, fields, max, add) => {
+        const paint = () => { $(box).innerHTML = arr.map((o, i) => `<div style="${i ? 'border-top:1px solid var(--line);padding-top:14px' : 'padding-top:10px'}">${fields.map(([k, l, big]) => `<label class="f">${l}${big ? `<textarea data-i="${i}" data-f="${k}" maxlength="5000">${esc(o[k])}</textarea>` : `<input type="text" data-i="${i}" data-f="${k}" maxlength="300" value="${esc(o[k])}">`}</label>`).join('')}</div>`).join('') + (arr.length < max ? `<button class="btn sm" type="button">${add}</button>` : '');
+          $$('[data-f]', $(box)).forEach(x => x.oninput = () => { arr[+x.dataset.i][x.dataset.f] = x.value; changed(); }); const b = $('button', $(box)); if (b) b.onclick = () => { arr.push({}); paint(); $$('input', $(box)).pop().focus(); }; };
+        paint();
+      };
+      if (self) { group('#dv', f.dev, [['competency', 'Competency'], ['strengths', 'Strengths', 1], ['challenges', 'Challenges', 1], ['action', 'Action plan (clear, concise and time-bound)', 1]], S.B.devMax, 'Add another plan'); group('#gl', f.goals, [['goal', 'Goal'], ['timeline', 'Timeline'], ['how', 'How do you plan to achieve it?', 1]], S.B.goalMax, 'Add another goal'); }
+      $$('[data-k]').forEach(x => x.oninput = () => { f[x.dataset.k] = x.value; changed(); });
+      $$('.rate button').forEach(b => b.onclick = () => { const q = b.closest('.q'); f.scores[q.dataset.q] = b.dataset.v; q.classList.remove('miss'); $$('.rate button', q).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); count(); changed(); });
+      $('#fp').onchange = e => { f.pos = e.target.value; changed(); draw(true); };
+      $('#back').onclick = () => { S.view = self ? null : { member: f.member }; draw(); };
+      run($('#send'), async () => {
+        if (count()) { const miss = $$('.q').filter(q => scale.indexOf(f.scores[q.dataset.q]) < 0); miss.forEach(q => q.classList.add('miss')); miss[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); throw new Error(plural(miss.length, 'question') + ' still to rate.'); }
+        const scores = {}; allQ(f).forEach(q => scores[q.id] = f.scores[q.id]);
+        const body = { kind: f.kind, member: f.member, cycle: f.cycle, pos: f.pos, scores, note: f.note, overall: f.overall, dev: self ? f.dev : [], goals: self ? f.goals : [] }, text = JSON.stringify(body);
+        // sent before and the answer got lost: the same key again, so it is saved once. Changed since: a new one, which replaces it.
+        if (f.sent && f.sent !== text) f.key = newKey();
+        f.sent = text; keep(f);
+        const locked = $$('main button, main textarea, main input, main select'); locked.forEach(x => x.disabled = true); $('#cnt').textContent = 'Sending. This takes a few seconds…';
+        try { const b = await api('submit', Object.assign({ key: f.key }, body)); dropDraft(f); take(b); S.view = self ? null : { member: f.member }; draw(); toast(self ? 'Your self review is in.' : 'Your review of ' + short + ' is in.'); }
+        catch (e) { if (!e.lost && !e.out) { f.sent = ''; keep(f); } locked.forEach(x => x.disabled = false); if (!e.out) count(); throw e; }
+      });
+      count();
+    }
+
+    /* ---------- account ---------- */
+    async function devices() {
+      const d = modal('Your devices', '<p class="muted">Reading…</p>'), body = $('.body', d.el);
+      const show = l => { body.innerHTML = `<div class="list">${l.map(x => `<div class="sp"><div><b>${esc(x.device)}</b> ${x.current ? '<span class="pill ok">This device</span>' : ''}<div class="small muted">${x.trusted ? 'Trusted' : 'This visit only'} · last used ${esc(x.lastUsed)} · until ${esc(x.expires)}</div></div>${x.current ? '' : `<button class="btn sm" data-e="${esc(x.id)}">Sign out</button>`}</div>`).join('')}</div>${l.length > 1 ? '<button class="btn" data-e="others" style="margin-top:14px">Sign out all other devices</button>' : ''}`; $$('[data-e]', body).forEach(b => run(b, async () => show(await api('endSession', { id: b.dataset.e })))); };
+      try { show(await api('sessions')); } catch (e) { d.close(); fail(e); }
+    }
+    function changePw() {
+      const d = modal('Change password', '<label class="f">Current password<input type="password" id="c0" autocomplete="current-password"></label><label class="f">New password (at least 8 characters)<input type="password" id="c1" autocomplete="new-password"></label><label class="f">Type it again<input type="password" id="c2" autocomplete="new-password"></label><button class="btn pri">Change password</button>', true);
+      run($('.pri', d.el), async () => { if ($('#c1').value !== $('#c2').value) throw new Error('The two new passwords don\'t match.'); await api('changePassword', { current: $('#c0').value, password: $('#c1').value }); saveSnap(); d.close(); toast('Password changed. Your other devices are signed out.'); });
+    }
+    function signOut() {
+      const k = myDrafts(), go = async () => { k.forEach(x => { st.set(L, x, ''); st.set(T, x, ''); }); try { await api('signOut'); } catch (e) { if (!e.out) { toast(e.message, true); return; } } setToken(''); people = null; signIn('You are signed out.'); };
+      if (!k.length) return go();
+      const d = modal('Sign out', `<p style="margin-bottom:16px">${plural(k.length, 'draft')} on this device will be deleted. Send ${k.length === 1 ? 'it' : 'them'} first if you want to keep your answers.</p><button class="btn pri">Delete and sign out</button>`, true); run($('.pri', d.el), async () => { await go(); });
+    }
+
+    /* ---------- open ---------- */
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(URL_)) { authForm('<p style="margin-top:10px"><b>Not set up yet.</b> Paste the web app address (it ends in /exec) into config.js on GitHub, as <code>hrEvaluation</code>. It can take a few minutes to show here.</p>'); return; }
+    const qs = new URLSearchParams(location.search), code = (qs.get('invite') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80);
+    S.token = st.get(T, 'hr_token') || st.get(L, 'hr_token');
+    if (code) invite(code); else { if (qs.has('v')) history.replaceState(null, '', location.pathname); if (S.token) start(); else signIn(); }
+    checkUpdate();
+  })();
+  </script>
+</body>
+</html>
