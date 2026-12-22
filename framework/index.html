@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Mongrel | Terra Framework v2.18.0 on the Terra Apps site: goes in framework/ (NOT the launcher). Built by build_pages.py; don't edit by hand. -->
+<!-- Mongrel | Terra Framework v2.18.1 on the Terra Apps site: goes in framework/ (NOT the launcher). Built by build_pages.py; don't edit by hand. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -458,20 +458,18 @@ body.signedout aside{display:none}body.signedout .app{grid-template-columns:1fr}
   .gantt .gst{display:none}
   .gantt .ugs{position:sticky;left:10px}
 }
-/* the side strip: ☰ Menu and ‹ Apps under the clock */
+/* 2.18.1: an iPhone with its clock and battery at the side: the page fills the whole screen, under them too (as the launcher does). Only the top bar's
+   buttons and the first lines of a page keep clear of the clock (the float: what is beside it wraps, what is below it is full width) */
 @media(max-width:760px){
-  body.rail{--rail:env(safe-area-inset-right,0px)}
-  body.rail .menubtn,body.rail .apps-top{position:fixed;right:0;z-index:45;width:var(--rail);box-sizing:border-box;justify-content:center;text-align:center;padding:0;margin:0}
-  body.rail .menubtn{top:max(200px,38vh);flex-direction:column;gap:2px;background:none;border:0;min-height:64px;font-size:12px}
-  body.rail .menubtn .mi{font-size:24px;line-height:1.1}
-  body.rail .apps-top{top:calc(max(200px,38vh) + 76px);height:52px;line-height:52px;font-size:13px}
-  body.rail:not(.menu) aside{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px}
-  body.rail-l{--rail:env(safe-area-inset-left,0px)}
-  body.rail-l .menubtn,body.rail-l .apps-top{right:auto;left:0}
+  body.rail .app{padding-left:0;padding-right:0}
+  body.rail main::before{content:'';float:right;width:calc(env(safe-area-inset-right,0px) - 12px);height:96px}
+  body.rail:not(.menu) aside{padding-right:calc(env(safe-area-inset-right,0px) + 4px)}
+  body.rail-l main::before{float:left;width:calc(env(safe-area-inset-left,0px) - 12px)}
+  body.rail-l:not(.menu) aside{padding-right:12px;padding-left:calc(env(safe-area-inset-left,0px) + 4px)}
 }
 </style>
 </head>
-<body data-version="2.18.0" class="booting">
+<body data-version="2.18.1" class="booting">
 <div class="app">
   <aside>
     <div class="apps-row"><a class="apps-top" href="../" title="Back to Terra Apps">‹ Apps</a><span id="fresh"></span></div>
@@ -1739,7 +1737,7 @@ function showStatus(text,isErr){
   el.textContent=text+(isErr?'  (click to close)':''); el.style.display='block';
   el.style.background=isErr?'#fbe7e5':'#141412'; el.style.color=isErr?'#b8322d':'#fcfcfb';
 }
-const UI_VERSION = '2.18.0'; // must match APP_VERSION in Code.gs: if not, the files or the deployment are out of step
+const UI_VERSION = '2.18.1'; // must match APP_VERSION in Code.gs: if not, the files or the deployment are out of step
 function setDB(d){ DB=d; ['Projects','Lab','Team','Hours','Staffing','Consultants'].forEach(t=>(DB.tables[t]||[]).forEach(r=>['name','tracker_name','person','client','position'].forEach(k=>{ if(typeof r[k]==='number') r[k]=String(r[k]); }))); recompute(); setFoot(); }
 function setFoot(){ if(!DB) return; const f=document.getElementById('foot'); if(!f) return; setTimeout(footUser,0);
   f.innerHTML=(DB.version!==UI_VERSION? `<div style="background:#fbe7e5;color:#b8322d;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-weight:600">Out of step: the server runs v${esc(DB.version)}, this page is v${UI_VERSION}. ${!SITE?'Replace all five files, Save, then Deploy → Manage deployments → New version, and reload.':newerV(String(DB.version),UI_VERSION)?'Close the app and open it again to get the new page. If this stays, the new page isn\'t on GitHub yet.':'In Apps Script: Deploy → Manage deployments → New version.'}</div>` : '')+'v'+UI_VERSION+' · '+DB.tables.Projects.length+' projects'+(String(DB.settings.tracker_sheet_id||'').trim()?'<br>'+(SYNCING?'Syncing with Terra Tracker…':esc(syncLabel())):''); }
@@ -2090,8 +2088,8 @@ function canEdit(v){ const r=ROLE(); if(r==='Super Admin') return true;
 const viewOnlyNote=()=>`<div class="note" style="margin:0 0 14px"><span class="pill neu">View only</span> Your role (${esc(ROLE())}) can see this page but not change it. Ask a Super Admin for changes.</div>`;
 
 /* ---------- nav ---------- */
-// 2.18.0: phones. The menu folds away behind ☰ Menu. On an iPhone that keeps its clock and battery in a strip at the side, ☰ Menu and ‹ Apps sit in
-// that strip, under the clock, and the page keeps the rest of the width (body.rail; the layout is in Styles.html, "phones").
+// 2.18.0: phones. The menu folds away behind ☰ Menu. On an iPhone that keeps its clock and battery in a strip at the side, the page
+// fills that strip too (2.18.1); body.rail only keeps the top bar's buttons and a page's first lines clear of the clock (Styles.html, "phones").
 const isPhone=()=>window.matchMedia('(max-width:760px)').matches;
 function menuShow(on){ const b=document.body, o= on===undefined? !b.classList.contains('menu') : !!on; if(o===b.classList.contains('menu')) return;
   b.classList.toggle('menu',o); const m=document.getElementById('menubtn'); if(m){ m.setAttribute('aria-expanded',o); m.querySelector('.mi').textContent=o?'✕':'☰'; m.querySelector('.mt').textContent=o?'Close':'Menu'; }
