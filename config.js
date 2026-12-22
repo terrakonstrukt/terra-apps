@@ -7,5 +7,5 @@ window.TERRA_APPS = {
   trackerTest:    'https://script.google.com/macros/s/AKfycbxCmW9Fk8UpWZlCyescZY-BZ__GjTTVpdNGtSSfQc6mLeHwkQ4IUxFGr1oH05wkmR9R/exec',   // Terra Tracker: the "Tracker test" deployment (for trying a release)
   framework:      '',   // Mongrel | Terra Framework (still opens in Safari until it moves here)
   terraFinance:   'https://script.google.com/macros/s/AKfycbyImDE5jDd1g7Iyl8RFmUbGfTP5cXmoCPuvKGzxOsqC1pgZIZFDhTvjbBse2HcKpAqN3w/exec',   // Terra Finance (still opens in Safari until it moves here)
-  mongrelFinance: ''    // Mongrel Finance (still opens in Safari until it moves here)
+  mongrelFinance: 'https://script.google.com/macros/s/AKfycbwwBbbwOTVkN5qYXMpxwqg2l3f3ubQK1kI27SXpsNbsxIIE1GnbQq7bPesRFdRtFTuf/exec'    // Mongrel Finance (still opens in Safari until it moves here)
 };
