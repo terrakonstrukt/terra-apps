@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Terra Apps launcher (Terra Tracker v3.12 release). -->
+<!-- Terra Apps launcher (Terra Tracker v3.12 release; Terra Finance moved here in Terra Finance v1.22.0). -->
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -48,7 +48,7 @@
         const apps = [
           { nm: 'Terra Tracker', ic: 'T', ds: 'Tasks, hours and projects', href: 'tracker/', on: ok(A.tracker), here: true },
           { nm: 'Framework', ic: 'F', ds: 'Fees, costs and projections', href: A.framework, on: ok(A.framework) },
-          { nm: 'Terra Finance', ic: '\u20b1', ds: 'Terra\u2019s books', href: A.terraFinance, on: ok(A.terraFinance) },
+          { nm: 'Terra Finance', ic: '\u20b1', ds: 'Terra\u2019s books', href: 'terra-finance/', on: ok(A.terraFinance), here: true },
           { nm: 'Mongrel Finance', ic: 'M', ds: 'Mongrel\u2019s books', href: A.mongrelFinance, on: ok(A.mongrelFinance) },
           { nm: 'HR Evaluation', ic: 'H', ds: 'Coming soon', href: '', on: false }
         ];
@@ -57,7 +57,7 @@
           `<a class="app${a.on ? '' : ' off'}" href="${a.on ? esc(a.href) : '#'}"${a.on && !a.here ? ' target="_blank" rel="noopener"' : ''}>` +
           `<span class="ic">${esc(a.ic)}</span><span class="tx"><span class="nm">${esc(a.nm)}</span>` +
           `<span class="ds">${esc(a.on ? a.ds : (a.ds === 'Coming soon' ? a.ds : 'Not set up yet'))}</span></span><span class="go">\u203a</span></a>`
-        ).join('') + '<p class="note">Terra Tracker opens here and stays signed in when you tick Trust this device. The other apps still open in Safari until they move here.</p>';
+        ).join('') + '<p class="note">Terra Tracker and Terra Finance open here and stay signed in when you tick Trust this device. The other apps still open in Safari until they move here.</p>';
       })();
     </script>
   </body>
