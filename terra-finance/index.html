@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Terra Finance v1.22.2 on the Terra Apps site. Built from Styles.html + App.html by build_pages.py; don't edit by hand. -->
+<!-- Terra Finance v1.22.3 on the Terra Apps site. Built from Styles.html + App.html by build_pages.py; don't edit by hand. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -217,7 +217,7 @@
 </style>
 
 </head>
-<body data-version="1.22.2">
+<body data-version="1.22.3">
   <div id="busybar"></div>
   <div id="busynote" class="hidden">Still working…</div>
   <div id="app"><div class="center muted">Loading Terra Finance…</div></div>
@@ -283,7 +283,7 @@
     const br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
     return os + ' · ' + br;
   }
-  const trustBox = () => `<label class="trust"><input type="checkbox" id="si-trust"${store.get('tf_trust') === '1' ? ' checked' : ''}> <span><b>Trust this device</b><br><span class="small muted">Stay signed in for 180 days, renewed each time you use it. Leave it unticked on a shared computer: you'll be signed out when the browser closes, or after 12 hours.</span></span></label>`;
+  const trustBox = () => `<label class="trust"><input type="checkbox" id="si-trust"${store.get('tf_trust') === '1' ? ' checked' : ''}> <span><b>Trust this device</b><br><span class="small muted">Stay signed in for 180 days, renewed each time you use it. It also keeps a copy of the books on this device, so the app opens fast. Leave it unticked on a shared computer: you'll be signed out when the browser closes, or after 12 hours.</span></span></label>`;
   const opts = (list, sel, blank) => (blank !== undefined ? `<option value="">${esc(blank)}</option>` : '') +
     list.map(o => { const v = typeof o === 'object' ? o.v : o, t = typeof o === 'object' ? o.t : o; return `<option value="${esc(v)}"${String(v) === String(sel == null ? '' : sel) ? ' selected' : ''}>${esc(t)}</option>`; }).join('');
   const LINKED = { Loan: 1, LoanPayment: 1, Capital: 1, Dividend: 1 };
@@ -336,14 +336,16 @@
 
   /* ----- v1.22.2: opens fast after the launcher, and updates itself ----- */
   // Every answer from Google takes about 2 seconds. So on the site the page keeps what it was showing (lists, Home's
-  // figures, the books) in this tab's sessionStorage when you leave it. Coming back, it shows that at once and reads
-  // everything again in the background ("Updating…" in the top bar). The copy is gone when the app is closed or you sign
-  // out, is used for at most 4 hours, and only by the same sign-in and the same version of the page.
+  // figures, the books). Opened again, it shows that at once and reads everything again in the background ("Updating…").
+  // v1.22.3 (Ge): on a trusted device the copy stays after the app is closed (localStorage, used for up to 7 days). On any
+  // other device it is in sessionStorage, gone when the app or tab is closed (up to 4 hours). Signing out, or a session
+  // ended elsewhere, removes it. It is used only by the same sign-in and the same version of the page.
+  // STALE: what is on screen is the copy, not yet read again. Then nothing may be edited from it: see whenFresh().
   const PAGE_V = String(document.body.dataset.version || '');
   // Calls that change nothing in the books. Any other call makes copies read before it, or during it, out of date.
   const READS = { boot: 1, dashboard: 1, lists: 1, listTxns: 1, getTxn: 1, listDues: 1, dueCandidates: 1, suggestDues: 1, financeView: 1, report: 1, reconView: 1,
     yearEnd: 1, yearExport: 1, bulkBatches: 1, listShared: 1, mySessions: 1, listUsers: 1, projectNames: 1, lastPayroll: 1, importInfo: 1, importPreview: 1, flushActuals: 1, checkLink: 1 };
-  let WSEQ = 0, WRITING = 0, DASH = null, DASHP = null, FRESH_AT = 0, REFRESHING = false, REFRESH_ERR = '', TYPED = false;
+  let WSEQ = 0, WRITING = 0, DASH = null, DASHP = null, FRESH_AT = 0, REFRESHING = false, REFRESH_ERR = '', TYPED = false, STALE = false, FRESHP = null;
   function touchBooks() { WSEQ++; DASH = null; DASHP = null; }
   /** Home's figures. One call at a time; read again if something was saved meanwhile. */
   function getDash(quiet) {
@@ -357,25 +359,43 @@
     DASHP = p;
     return p;
   }
-  const SNAP = 'tf_snap', SNAP_MS = 4 * 3600e3;
-  const dropSnap = () => { try { sessionStorage.removeItem(SNAP); } catch (e) { } };
+  const SNAP = 'tf_snap', SNAP_MS = 4 * 3600e3, SNAP_MS_TRUSTED = 7 * 86400e3;
+  const SNAP_MAX = 1e6;   // characters. The Terra apps share one site's storage (about 5 MB), so none may fill it.
+  const dropFrom = st => { try { st().removeItem(SNAP); } catch (e) { } };
+  const ssn = () => sessionStorage, lcl = () => localStorage;
+  const dropSnap = () => { dropFrom(ssn); dropFrom(lcl); };
+  const trusted = () => { try { return !!S.token && localStorage.getItem('tf_token') === S.token; } catch (e) { return false; } };
   function saveSnap() {
     if (!SITE || !S.token || !S.B || !FRESH_AT) return;
     const o = { v: PAGE_V, tk: S.token, at: FRESH_AT, B: S.B, dash: DASH, rows: TX.rows, rowsAt: TX.at };
-    try { sessionStorage.setItem(SNAP, JSON.stringify(o)); }
-    catch (e) { o.rows = null; try { sessionStorage.setItem(SNAP, JSON.stringify(o)); } catch (e2) { dropSnap(); } }   // too big: without the books
+    const keep = trusted() ? lcl : ssn;
+    dropFrom(keep === lcl ? ssn : lcl);
+    try { const s = JSON.stringify(o); if (s.length > SNAP_MAX) throw new Error('big'); keep().setItem(SNAP, s); }
+    catch (e) { o.rows = null; try { keep().setItem(SNAP, JSON.stringify(o)); } catch (e2) { dropSnap(); } }   // too big: without the books
   }
   function readSnap() {
     if (!SITE) return null;
     try {
-      const o = JSON.parse(sessionStorage.getItem(SNAP) || 'null');
-      if (o && o.B && o.B.me && o.v === PAGE_V && o.tk === S.token && Date.now() - o.at < SNAP_MS) return o;
+      const t = trusted(), o = JSON.parse((t ? localStorage : sessionStorage).getItem(SNAP) || 'null');
+      if (o && o.B && o.B.me && o.v === PAGE_V && o.tk === S.token && Date.now() - o.at < (t ? SNAP_MS_TRUSTED : SNAP_MS)) return o;
     } catch (e) { }
     dropSnap(); return null;
   }
   async function freshBoot() { const seq = WSEQ; const b = await api('boot', {}, { quiet: true }); return seq === WSEQ ? b : freshBoot(); }
+  const agoText = at => new Date(at).toLocaleString('en-PH', new Date(at).toDateString() === new Date().toDateString()
+    ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  /** Waits until the kept copy has been read again; an error if it couldn't be. Call it before anything is edited. */
+  async function whenFresh() {
+    if (!STALE) return;
+    await refreshAll();
+    if (STALE) throw new Error('Can\'t read the latest books, so this can\'t be changed now. Check your connection and try again.');
+  }
   /** After showing the kept copy: read the lists and the books again, and redraw only what they change. */
-  async function refreshAll() {
+  function refreshAll() {
+    if (!FRESHP) { const p = readAgain().finally(() => { if (FRESHP === p) FRESHP = null; }); FRESHP = p; }
+    return FRESHP;
+  }
+  async function readAgain() {
     const tk = S.token;
     REFRESHING = true; REFRESH_ERR = ''; paintActuals();
     try {
@@ -383,7 +403,7 @@
       if (S.token !== tk) return;
       const lists = x => JSON.stringify(Object.assign({}, x, { actuals: 0 }));
       const changed = lists(b) !== lists(S.B), other = JSON.stringify(b.me) !== JSON.stringify(S.me);
-      S.B = b; S.me = b.me; FRESH_AT = Date.now();
+      S.B = b; S.me = b.me; FRESH_AT = Date.now(); STALE = false;
       if (other) { renderShell(); go(S.view); }
       else {
         if (changed) renderLists();
@@ -392,9 +412,10 @@
         else if (S.view === 'setup' && changed && idle()) refresh();
       }
       if (b.actuals && b.actuals.dirty) scheduleFlush(500);
+      saveSnap();
     } catch (e) {
       if (S.token === tk && e.message !== 'Signed out') {
-        REFRESH_ERR = 'These are the figures from ' + new Date(FRESH_AT).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }) + '. ';
+        REFRESH_ERR = 'These are the figures from ' + agoText(FRESH_AT) + '. ';
         toast(REFRESH_ERR + e.message, true);
       }
     } finally { REFRESHING = false; paintActuals(); }
@@ -419,9 +440,17 @@
       if (S.view === 'home' && idle()) location.replace(location.pathname + '?v=' + v);
     } catch (e) { }
   }
+  /** Back to an app left open for a while, or online again: read the latest. */
+  function catchUp() {
+    if (!S.token || !S.B || !FRESH_AT || REFRESHING || !(REFRESH_ERR || Date.now() - FRESH_AT > 10 * 60e3)) return;
+    STALE = true;
+    if (S.view === 'home' && !$('.modal-bg')) go('home');
+    refreshAll();
+  }
   if (SITE) {
     window.addEventListener('pagehide', saveSnap);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSnap(); else checkUpdate(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSnap(); else { checkUpdate(); catchUp(); } });
+    window.addEventListener('online', catchUp);
   }
 
   function api(fn, args, o) {
@@ -608,7 +637,7 @@
 
   /* ================= sign-in ================= */
   function showSignIn(msg) {
-    dropSnap(); txnsStale(); touchBooks(); FRESH_AT = 0; REFRESH_ERR = '';   // v1.22.2: nothing from the last sign-in stays on the page
+    dropSnap(); txnsStale(); touchBooks(); FRESH_AT = 0; REFRESH_ERR = ''; STALE = false; FRESHP = null;   // v1.22.2: nothing from the last sign-in stays on the page
     $('#modal-root').innerHTML = '';
     $('#app').innerHTML = `<div class="card auth">${appsLink('apps-back')}<h1>Terra Finance</h1><p class="muted">Terrakonstrukt Systems Corp. books</p>
       ${msg ? `<p class="note">${esc(msg)}</p>` : ''}
@@ -677,7 +706,7 @@
   async function loadBoot(keepView) {
     const snap = readSnap();
     if (snap) {   // v1.22.2: back from the launcher: show what was here, then read again
-      S.B = snap.B; S.me = snap.B.me; DASH = snap.dash || null; FRESH_AT = snap.at;
+      S.B = snap.B; S.me = snap.B.me; DASH = snap.dash || null; FRESH_AT = snap.at; STALE = true;
       if (snap.rows) { TX.rows = snap.rows.map(normTxn); TX.byId = {}; TX.rows.forEach(t => TX.byId[t.TxnID] = t); TX.at = snap.rowsAt; }
       renderShell(); go('home');
       return refreshAll();
@@ -691,7 +720,7 @@
       go(keepView ? S.view : 'home');
       paintActuals();
       if (S.B.actuals && S.B.actuals.dirty) scheduleFlush(500);
-      loadTxns(false, true).catch(() => { });   // the books, in the background, so Transactions opens at once
+      loadTxns(false, true).then(saveSnap, () => { });   // the books, in the background, so Transactions opens at once
     } catch (e) { if (e.message !== 'Signed out') { $('#app').innerHTML = `<div class="card auth"><p class="err">${esc(e.message)}</p><button class="btn" id="retry">Try again</button></div>`; $('#retry').onclick = () => loadBoot(); } }
   }
   // v1.9.0: only the setup lists (accounts, categories, parties), not the whole start-up load.
@@ -773,7 +802,7 @@
     m.innerHTML = '<div class="center muted">Loading…</div>';
     main.innerHTML = '';
     main.appendChild(m);
-    try { await VIEWS[v](m); }
+    try { if (v === 'setup') await whenFresh(); if (!m.isConnected) return; await VIEWS[v](m); }
     catch (e) {
       if (my !== goSeq || !m.isConnected) return;
       if (e.message !== 'Signed out') m.innerHTML = `<p class="err">${esc(e.message)}</p>`;
@@ -971,8 +1000,12 @@
     if (!DASH) return drawHome(m, await getDash());
     const was = JSON.stringify(DASH);
     drawHome(m, DASH).catch(() => { });
+    // figures more than 10 minutes old say so, until the latest are in
+    const old = STALE && Date.now() - FRESH_AT > 10 * 60e3 ? document.createElement('p') : null;
+    if (old) { old.className = 'note'; old.textContent = 'Figures from ' + agoText(FRESH_AT) + '. Reading the latest…'; m.insertBefore(old, m.children[1]); }
     let d;
-    try { d = await getDash(true); } catch (e) { if (!REFRESHING) fail(e); return; }
+    try { d = await getDash(true); } catch (e) { if (old) old.textContent = old.textContent.replace('Reading the latest…', 'The latest couldn\'t be read.'); if (!REFRESHING) fail(e); return; }
+    if (old) old.remove();
     if (m.isConnected && JSON.stringify(d) !== was) return drawHome(m, d);
   };
   async function drawHome(m, d) {
@@ -1682,7 +1715,7 @@
       const n = S.sel.size;
       bar.innerHTML = n ? `<b>${n} ticked</b><button class="primary" id="bk-go">Bulk edit…</button><button class="btn" id="bk-clear">Clear ticks</button><span class="spacer"></span><button class="btn" id="bk-undo">Undo a bulk edit…</button>`
         : `<span class="small muted">Tick entries (or the box in the heading for the whole filter) to change their category or project together.</span><span class="spacer"></span><button class="btn" id="bk-undo">Undo a bulk edit…</button>`;
-      if ($('#bk-go')) $('#bk-go').onclick = () => bulkDialog(f, draw);
+      if ($('#bk-go')) $('#bk-go').onclick = async () => { try { await whenFresh(); bulkDialog(f, draw); } catch (e) { fail(e); } };
       if ($('#bk-clear')) $('#bk-clear').onclick = () => { S.sel.clear(); draw(); };
       $('#bk-undo').onclick = () => bulkUndoDialog(draw);
     };
@@ -1809,7 +1842,8 @@
   async function openTxn(id) {
     // v1.9.0: opens straight from the page's copy; asks the server only when the books aren't loaded yet.
     let t = TX.byId[id];
-    if (!t) { try { t = normTxn(await api('getTxn', { id })); } catch (e) { return fail(e); } }
+    // v1.22.3: also when the page still shows the kept copy, so an old version is never edited.
+    if (!t || STALE) { try { t = normTxn(await api('getTxn', { id })); if (TX.byId[id]) putTxn(t); } catch (e) { return fail(e); } }
     const lines = t.lines.map(l => `<tr><td>${esc(l.Category)}${l.Subcategory ? ' › ' + esc(l.Subcategory) : ''}</td><td>${esc(l.ProjectName || '')}</td><td>${esc(l.Description || '')}${l.Qty !== '' && l.Qty != null ? `<div class="small muted">${esc(l.Qty)} ${esc(l.Unit || '')} × ${fmt(l.UnitCost)}</div>` : ''}</td>
       <td class="r">${peso(l.Amount)}</td><td class="r">${l.VAT !== '' && l.VAT != null ? peso(l.VAT) : ''}</td><td class="r">${l.Withheld ? peso(l.Withheld) : ''}</td><td class="small">${sentAs(t, l)}</td></tr>`).join('');
     const stl = (t.settlements || []).map(s => `<tr><td>${esc(s.DueID)}</td><td>${esc(s.Date)}</td><td class="r">${peso(s.Amount)}</td><td class="r">${s.Withheld ? peso(s.Withheld) : ''}</td>
