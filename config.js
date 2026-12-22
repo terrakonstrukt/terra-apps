@@ -8,4 +8,5 @@ window.TERRA_APPS = {
   framework:      'https://script.google.com/macros/s/AKfycbzvPTWDN1DYCGuaaSh21F9MYKVIoz7dKZtsM80viZ0WnMP-DgnD3PdLkLz7yqve6X2I/exec',   // Mongrel | Terra Framework (still opens in Safari until it moves here)
   terraFinance:   'https://script.google.com/macros/s/AKfycbyImDE5jDd1g7Iyl8RFmUbGfTP5cXmoCPuvKGzxOsqC1pgZIZFDhTvjbBse2HcKpAqN3w/exec',   // Terra Finance (still opens in Safari until it moves here)
   mongrelFinance: 'https://script.google.com/macros/s/AKfycbwwBbbwOTVkN5qYXMpxwqg2l3f3ubQK1kI27SXpsNbsxIIE1GnbQq7bPesRFdRtFTuf/exec',    // Mongrel Finance (still opens in Safari until it moves here)
+  hrEvaluation:   'https://script.google.com/macros/s/AKfycbyhFK7ql6TebuX3YJ3svlXvIVC2tJ6YO2aSIpSTevFCKiDEr6PQL8lAQXHkeWXEAaDC/exec',
 };
