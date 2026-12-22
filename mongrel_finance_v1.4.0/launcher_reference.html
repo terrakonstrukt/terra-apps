@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Terra Apps launcher (Terra Tracker v3.12 release; Terra Finance moved here in Terra Finance v1.22.0; Mongrel Finance in Mongrel Finance v1.4.0). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Terra Apps</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Terra">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#1b1d1f">
+    <meta name="referrer" content="no-referrer">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/terra-180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root { --paper:#f6f5f1; --surface:#fff; --ink:#1b1d1f; --muted:#6b6f76; --line:#e3e1da; --accent:#2a4ba8; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, system-ui, -apple-system, sans-serif; }
+      header { background: var(--ink); color: #eceae4; padding: calc(env(safe-area-inset-top) + 18px) 20px 18px; }
+      header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .01em; }
+      header p { margin: 4px 0 0; font-size: 13px; color: #9a9890; }
+      main { max-width: 520px; margin: 0 auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 24px); }
+      .app { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+             padding: 16px; margin: 0 0 12px; text-decoration: none; color: inherit; min-height: 72px; }
+      .app:active { background: #f0efea; }
+      .app .ic { flex: 0 0 40px; height: 40px; border-radius: 9px; background: var(--ink); color: #fff; display: flex; align-items: center;
+                 justify-content: center; font-weight: 600; font-size: 17px; }
+      .app .tx { flex: 1; min-width: 0; }
+      .app .nm { display: block; font-size: 16px; font-weight: 600; }
+      .app .ds { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+      .app .go { color: var(--muted); font-size: 22px; }
+      .app.off { opacity: .45; pointer-events: none; }
+      .note { font-size: 12px; color: var(--muted); margin: 18px 4px 0; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <header><h1>Terra Apps</h1><p>Mongrel &middot; Terrakonstrukt</p></header>
+    <main id="apps"></main>
+    <script src="config.js"></script>
+    <script>
+      (function () {
+        const A = window.TERRA_APPS || {};
+        const ok = u => /^https:\/\/script\.google\.com\/.+\/exec$/.test(String(u || '').trim());
+        // here: the app lives on this site (stays signed in). Otherwise it opens its Apps Script page, as before.
+        const apps = [
+          { nm: 'Terra Tracker', ic: 'T', ds: 'Tasks, hours and projects', href: 'tracker/', on: ok(A.tracker), here: true },
+          { nm: 'Framework', ic: 'F', ds: 'Fees, costs and projections', href: A.framework, on: ok(A.framework) },
+          { nm: 'Terra Finance', ic: '\u20b1', ds: 'Terra\u2019s books', href: 'terra-finance/', on: ok(A.terraFinance), here: true },
+          { nm: 'Mongrel Finance', ic: 'M', ds: 'Mongrel\u2019s books', href: 'mongrel-finance/', on: ok(A.mongrelFinance), here: true },
+          { nm: 'HR Evaluation', ic: 'H', ds: 'Coming soon', href: '', on: false }
+        ];
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        document.getElementById('apps').innerHTML = apps.map(a =>
+          `<a class="app${a.on ? '' : ' off'}" href="${a.on ? esc(a.href) : '#'}"${a.on && !a.here ? ' target="_blank" rel="noopener"' : ''}>` +
+          `<span class="ic">${esc(a.ic)}</span><span class="tx"><span class="nm">${esc(a.nm)}</span>` +
+          `<span class="ds">${esc(a.on ? a.ds : (a.ds === 'Coming soon' ? a.ds : 'Not set up yet'))}</span></span><span class="go">\u203a</span></a>`
+        ).join('') + '<p class="note">Terra Tracker, Terra Finance and Mongrel Finance open here and stay signed in when you tick Trust this device. The Framework still opens in Safari until it moves here.</p><p class="note">Launcher updated 22 Dec 2026 (Mongrel Finance)</p>';
+      })();
+    </script>
+  </body>
+</html>

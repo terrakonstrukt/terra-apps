@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <!-- Mongrel Finance v1.0.0 — Index.html -->
+  <?!= include_('Styles'); ?>
+</head>
+<body data-invite="<?= invite ?>" data-version="<?= version ?>">
+  <div id="busybar"></div>
+  <div id="busynote" class="hidden">Still working…</div>
+  <div id="app"><div class="center muted">Loading Mongrel Finance…</div></div>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast hidden"></div>
+  <?!= include_('App'); ?>
+</body>
+</html>
