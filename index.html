@@ -49,7 +49,7 @@
           { nm: 'Terra Tracker', ic: 'T', ds: 'Tasks, hours and projects', href: 'tracker/', on: ok(A.tracker), here: true },
           { nm: 'Framework', ic: 'F', ds: 'Fees, costs and projections', href: A.framework, on: ok(A.framework) },
           { nm: 'Terra Finance', ic: '\u20b1', ds: 'Terra\u2019s books', href: 'terra-finance/', on: ok(A.terraFinance), here: true },
-          { nm: 'Mongrel Finance', ic: 'M', ds: 'Mongrel\u2019s books', href: A.mongrelFinance, on: ok(A.mongrelFinance) },
+          { nm: 'Mongrel Finance', ic: 'M', ds: 'Mongrel\u2019s books', href: 'mongrel-finance/', on: ok(A.mongrelFinance), here: true },
           { nm: 'HR Evaluation', ic: 'H', ds: 'Coming soon', href: '', on: false }
         ];
         const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,7 +57,7 @@
           `<a class="app${a.on ? '' : ' off'}" href="${a.on ? esc(a.href) : '#'}"${a.on && !a.here ? ' target="_blank" rel="noopener"' : ''}>` +
           `<span class="ic">${esc(a.ic)}</span><span class="tx"><span class="nm">${esc(a.nm)}</span>` +
           `<span class="ds">${esc(a.on ? a.ds : (a.ds === 'Coming soon' ? a.ds : 'Not set up yet'))}</span></span><span class="go">\u203a</span></a>`
-        ).join('') + '<p class="note">Terra Tracker and Terra Finance open here and stay signed in when you tick Trust this device. The other apps still open in Safari until they move here.</p>';
+        ).join('') + '<p class="note">Terra Tracker, Terra Finance and Mongrel Finance open here and stay signed in when you tick Trust this device. The Framework still opens in Safari until it moves here.</p><p class="note">Launcher updated 22 Dec 2026 (Mongrel Finance)</p>;
       })();
     </script>
   </body>
