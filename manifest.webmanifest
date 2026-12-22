@@ -1,0 +1,10 @@
+{
+  "name": "Terra Apps",
+  "short_name": "Terra",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#1b1d1f",
+  "icons": [{ "src": "icons/terra-180.png", "sizes": "180x180", "type": "image/png" }]
+}
