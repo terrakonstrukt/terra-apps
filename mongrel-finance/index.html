@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Mongrel Finance v1.4.0 on the Terra Apps site. Built from Styles.html + App.html by build_pages.py; don't edit by hand. -->
+<!-- Mongrel Finance v1.4.1 on the Terra Apps site. Built from Styles.html + App.html by build_pages.py; don't edit by hand. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -177,7 +177,7 @@
   tr.sel td { background: var(--accent-soft) !important; }
   .kv { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin-bottom: 12px; }
   .kv div:nth-child(odd) { color: var(--muted); }
-  @media (max-width: 640px) { .kv { grid-template-columns: 1fr; } .kv div:nth-child(odd) { margin-top: 6px; } .brand span { display: none; } }
+  @media (max-width: 640px) { .kv { grid-template-columns: 1fr; } .kv div:nth-child(odd) { margin-top: 6px; } }
 
   /* v1.4.0: ‹ Apps, back to the Terra Apps launcher (only on the site) */
   .apps-top { color: #cfcfcf; text-decoration: none; font-size: 14px; white-space: nowrap; padding: 6px 8px; margin-left: -6px; border-radius: 6px; }
@@ -188,6 +188,8 @@
   @media (max-width: 760px) {
     .top { flex-wrap: wrap; height: auto; gap: 0 10px; padding: 6px 12px 0; }
     .brand { flex: 1; min-width: 0; padding: 6px 0; }
+    /* v1.4.1: the version shows on a small second line under the name (it was hidden on phones) */
+    .brand { line-height: 1.15; } .brand span { display: block; margin: 1px 0 0; font-size: 10.5px; }
     .fwstat { font-size: 0; }
     .fwstat:not(:empty)::after { content: '\2713'; font-size: 15px; }
     .fwstat.pending::after { content: ''; }
@@ -198,7 +200,7 @@
 </style>
 
 </head>
-<body data-version="1.4.0">
+<body data-version="1.4.1">
   <div id="busybar"></div>
   <div id="busynote" class="hidden">Still working…</div>
   <div id="app"><div class="center muted">Loading Mongrel Finance…</div></div>
