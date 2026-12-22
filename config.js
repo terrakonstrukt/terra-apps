@@ -3,8 +3,8 @@
 // Each address starts with https://script.google.com/ and ends with /exec (from Apps Script: Deploy > Manage deployments).
 // Leave '' for an app that isn't set up yet. Changes can take a few minutes to show.
 window.TERRA_APPS = {
-  tracker:        '',   // Terra Tracker: the main deployment (the one the team uses)
-  trackerTest:    '',   // Terra Tracker: the "Tracker test" deployment (for trying a release)
+  tracker:        'https://script.google.com/macros/s/AKfycbxz9Orf3F8n7I-MXxT6GYvRUWlSae1kz7oXBsReQakLi4mMZi5jZRwhbGmbJS8jFSAP/exec',   // Terra Tracker: the main deployment (the one the team uses)
+  trackerTest:    'https://script.google.com/macros/s/AKfycbxCmW9Fk8UpWZlCyescZY-BZ__GjTTVpdNGtSSfQc6mLeHwkQ4IUxFGr1oH05wkmR9R/exec',   // Terra Tracker: the "Tracker test" deployment (for trying a release)
   framework:      '',   // Mongrel | Terra Framework (still opens in Safari until it moves here)
   terraFinance:   '',   // Terra Finance (still opens in Safari until it moves here)
   mongrelFinance: ''    // Mongrel Finance (still opens in Safari until it moves here)
