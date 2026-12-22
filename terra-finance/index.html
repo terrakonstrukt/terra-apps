@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Terra Finance v1.22.1 on the Terra Apps site. Built from Styles.html + App.html by build_pages.py; don't edit by hand. -->
+<!-- Terra Finance v1.22.2 on the Terra Apps site. Built from Styles.html + App.html by build_pages.py; don't edit by hand. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -12,6 +12,8 @@
   <meta name="theme-color" content="#1b1d1f">
   <meta name="referrer" content="no-referrer">
   <link rel="apple-touch-icon" href="../icons/finance-180.png">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
   /* v1.8: always draw native controls light, so dropdown choices stay dark text on white in dark mode too */
   :root { color-scheme: light; }
@@ -196,6 +198,9 @@
   .apps-top:hover { color: #fff; background: rgba(255,255,255,.12); }
   .apps-back { display: inline-block; font-size: 14px; text-decoration: none; margin: -2px 0 6px; }
 
+  /* v1.22.2: the menu while the app is opening (not clickable yet) */
+  .nav.opening { pointer-events: none; opacity: .5; }
+
   /* v1.21.1: phone layout of the top bar. Row 1: name, Framework status as a small mark, account. Row 2: the tabs, full width. */
   @media (max-width: 760px) {
     .top { flex-wrap: wrap; height: auto; gap: 0 10px; padding: 6px 12px 0; }
@@ -212,7 +217,7 @@
 </style>
 
 </head>
-<body data-version="1.22.1">
+<body data-version="1.22.2">
   <div id="busybar"></div>
   <div id="busynote" class="hidden">Still working…</div>
   <div id="app"><div class="center muted">Loading Terra Finance…</div></div>
@@ -329,17 +334,114 @@
     };
   }
 
+  /* ----- v1.22.2: opens fast after the launcher, and updates itself ----- */
+  // Every answer from Google takes about 2 seconds. So on the site the page keeps what it was showing (lists, Home's
+  // figures, the books) in this tab's sessionStorage when you leave it. Coming back, it shows that at once and reads
+  // everything again in the background ("Updating…" in the top bar). The copy is gone when the app is closed or you sign
+  // out, is used for at most 4 hours, and only by the same sign-in and the same version of the page.
+  const PAGE_V = String(document.body.dataset.version || '');
+  // Calls that change nothing in the books. Any other call makes copies read before it, or during it, out of date.
+  const READS = { boot: 1, dashboard: 1, lists: 1, listTxns: 1, getTxn: 1, listDues: 1, dueCandidates: 1, suggestDues: 1, financeView: 1, report: 1, reconView: 1,
+    yearEnd: 1, yearExport: 1, bulkBatches: 1, listShared: 1, mySessions: 1, listUsers: 1, projectNames: 1, lastPayroll: 1, importInfo: 1, importPreview: 1, flushActuals: 1, checkLink: 1 };
+  let WSEQ = 0, WRITING = 0, DASH = null, DASHP = null, FRESH_AT = 0, REFRESHING = false, REFRESH_ERR = '', TYPED = false;
+  function touchBooks() { WSEQ++; DASH = null; DASHP = null; }
+  /** Home's figures. One call at a time; read again if something was saved meanwhile. */
+  function getDash(quiet) {
+    if (DASHP) return DASHP;
+    const seq = WSEQ;
+    const p = api('dashboard', {}, { quiet }).then(d => {
+      if (DASHP === p) DASHP = null;
+      if (seq !== WSEQ) return getDash(quiet);
+      DASH = d; return d;
+    }, e => { if (DASHP === p) DASHP = null; throw e; });
+    DASHP = p;
+    return p;
+  }
+  const SNAP = 'tf_snap', SNAP_MS = 4 * 3600e3;
+  const dropSnap = () => { try { sessionStorage.removeItem(SNAP); } catch (e) { } };
+  function saveSnap() {
+    if (!SITE || !S.token || !S.B || !FRESH_AT) return;
+    const o = { v: PAGE_V, tk: S.token, at: FRESH_AT, B: S.B, dash: DASH, rows: TX.rows, rowsAt: TX.at };
+    try { sessionStorage.setItem(SNAP, JSON.stringify(o)); }
+    catch (e) { o.rows = null; try { sessionStorage.setItem(SNAP, JSON.stringify(o)); } catch (e2) { dropSnap(); } }   // too big: without the books
+  }
+  function readSnap() {
+    if (!SITE) return null;
+    try {
+      const o = JSON.parse(sessionStorage.getItem(SNAP) || 'null');
+      if (o && o.B && o.B.me && o.v === PAGE_V && o.tk === S.token && Date.now() - o.at < SNAP_MS) return o;
+    } catch (e) { }
+    dropSnap(); return null;
+  }
+  async function freshBoot() { const seq = WSEQ; const b = await api('boot', {}, { quiet: true }); return seq === WSEQ ? b : freshBoot(); }
+  /** After showing the kept copy: read the lists and the books again, and redraw only what they change. */
+  async function refreshAll() {
+    const tk = S.token;
+    REFRESHING = true; REFRESH_ERR = ''; paintActuals();
+    try {
+      const [b] = await Promise.all([freshBoot(), loadTxns(true, true)]);
+      if (S.token !== tk) return;
+      const lists = x => JSON.stringify(Object.assign({}, x, { actuals: 0 }));
+      const changed = lists(b) !== lists(S.B), other = JSON.stringify(b.me) !== JSON.stringify(S.me);
+      S.B = b; S.me = b.me; FRESH_AT = Date.now();
+      if (other) { renderShell(); go(S.view); }
+      else {
+        if (changed) renderLists();
+        if (S.view === 'home') paintLinkCard();
+        else if (S.view === 'txns') { if (S.redrawTxns) S.redrawTxns(); }
+        else if (S.view === 'setup' && changed && idle()) refresh();
+      }
+      if (b.actuals && b.actuals.dirty) scheduleFlush(500);
+    } catch (e) {
+      if (S.token === tk && e.message !== 'Signed out') {
+        REFRESH_ERR = 'These are the figures from ' + new Date(FRESH_AT).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }) + '. ';
+        toast(REFRESH_ERR + e.message, true);
+      }
+    } finally { REFRESHING = false; paintActuals(); }
+  }
+  /** Nothing open, typed or being saved that a redraw or reload would lose. */
+  function idle() {
+    const a = document.activeElement;
+    return !TYPED && !WRITING && !$('.modal-bg') && !(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.value);
+  }
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, () => { TYPED = true; }, true));
+  const newerV = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+  /** On the site: ask GitHub (a very small call) whether this page is the latest. If not, reload once, only from Home or the sign-in card. */
+  let updAt = 0;
+  async function checkUpdate() {
+    if (!SITE || !PAGE_V || Date.now() - updAt < 60000) return;
+    updAt = Date.now();
+    try {
+      const r = await fetch(location.pathname, { cache: 'no-cache' });   // also replaces the phone's saved copy
+      if (!r.ok) return;
+      const v = ((await r.text()).match(/<body data-version="([\d.]+)"/) || [])[1];
+      if (!v || !newerV(v, PAGE_V) || new URLSearchParams(location.search).get('v') === v) return;
+      if (S.view === 'home' && idle()) location.replace(location.pathname + '?v=' + v);
+    } catch (e) { }
+  }
+  if (SITE) {
+    window.addEventListener('pagehide', saveSnap);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSnap(); else checkUpdate(); });
+  }
+
   function api(fn, args, o) {
     const done = (o && o.quiet) ? () => { } : busyStart(fn);
+    const tk = S.token, write = !READS[fn];
+    if (write) { WRITING++; touchBooks(); }
+    const wrote = () => { if (write) { WRITING--; touchBooks(); } };
     return new Promise((resolve, reject) => {
       transport(S.token, fn, args || {}).then(txt => {
           let r;
           try { r = JSON.parse(txt); } catch (e) { reject(new Error('Unexpected reply from the server.')); return; }
-          if (r.signin) { S.token = ''; tokenStore.set(''); showSignIn('Please sign in again.'); reject(new Error('Signed out')); return; }
+          if (r.signin) {
+            // only the first refused call shows the card, so a second one can't wipe a password being typed (v1.22.2)
+            if (tk && S.token === tk) { S.token = ''; tokenStore.set(''); showSignIn('Please sign in again.'); }
+            reject(new Error('Signed out')); return;
+          }
           if (!r.ok) { reject(new Error(r.error || 'Something went wrong.')); return; }
           resolve(r.data);
         }, reject);
-    }).then(v => { done(); afterCall(fn, v); return v; }, e => { done(); throw e; });
+    }).then(v => { done(); wrote(); afterCall(fn, v); return v; }, e => { done(); wrote(); throw e; });
   }
 
   /* ----- v1.9.0: the books are kept on the page ----- */
@@ -350,8 +452,10 @@
   function loadTxns(force, quiet) {
     if (TX.rows && !force) return Promise.resolve(TX.rows);
     if (TX.loading && !force) return TX.loading;
+    const seq = WSEQ;
     const p = api('listTxns', { all: true }, { quiet }).then(d => {
       if (TX.loading !== p) return TX.rows || loadTxns(false, quiet);   // the books changed while loading: read again
+      if (TX.rows && seq !== WSEQ) return loadTxns(true, quiet);   // v1.22.2: something was saved meanwhile: keep it, and read again
       TX.rows = d.rows.map(normTxn); TX.byId = {}; TX.rows.forEach(t => TX.byId[t.TxnID] = t); TX.at = d.at; TX.loading = null;
       const late = TX.pending; TX.pending = []; late.forEach(putTxn);   // saves made while the books were loading
       return TX.rows;
@@ -399,7 +503,9 @@
   function paintActuals(sending) {
     const el = $('#fwstat'); if (!el || !S.B) return;
     const a = S.B.actuals || {};
-    if (sending || a.dirty) { el.className = 'fwstat pending'; el.textContent = sending ? 'Sending to the Framework…' : 'Framework update waiting'; el.title = 'MonthlyActuals is being rebuilt with your latest changes.'; }
+    if (REFRESHING && !sending) { el.className = 'fwstat pending'; el.textContent = 'Updating…'; el.title = 'Showing what you last saw here while the latest is read.'; }
+    else if (REFRESH_ERR && !sending) { el.className = 'fwstat pending'; el.textContent = 'Not updated'; el.title = REFRESH_ERR + 'Reload the page to read the latest.'; }
+    else if (sending || a.dirty) { el.className = 'fwstat pending'; el.textContent = sending ? 'Sending to the Framework…' : 'Framework update waiting'; el.title = 'MonthlyActuals is being rebuilt with your latest changes.'; }
     else { el.className = 'fwstat'; el.textContent = a.builtAt ? '✓ Framework up to date' : ''; el.title = a.builtAt ? 'MonthlyActuals rebuilt ' + a.builtAt : ''; }
   }
 
@@ -502,6 +608,7 @@
 
   /* ================= sign-in ================= */
   function showSignIn(msg) {
+    dropSnap(); txnsStale(); touchBooks(); FRESH_AT = 0; REFRESH_ERR = '';   // v1.22.2: nothing from the last sign-in stays on the page
     $('#modal-root').innerHTML = '';
     $('#app').innerHTML = `<div class="card auth">${appsLink('apps-back')}<h1>Terra Finance</h1><p class="muted">Terrakonstrukt Systems Corp. books</p>
       ${msg ? `<p class="note">${esc(msg)}</p>` : ''}
@@ -568,9 +675,18 @@
   const can = p => !!(S.me && S.me.perms && S.me.perms[p]);
 
   async function loadBoot(keepView) {
+    const snap = readSnap();
+    if (snap) {   // v1.22.2: back from the launcher: show what was here, then read again
+      S.B = snap.B; S.me = snap.B.me; DASH = snap.dash || null; FRESH_AT = snap.at;
+      if (snap.rows) { TX.rows = snap.rows.map(normTxn); TX.byId = {}; TX.rows.forEach(t => TX.byId[t.TxnID] = t); TX.at = snap.rowsAt; }
+      renderShell(); go('home');
+      return refreshAll();
+    }
+    drawOpening();
     try {
+      if (!keepView) getDash().catch(() => { });   // v1.22.2: Home's figures are asked for at the same time, not after
       S.B = await api('boot');
-      S.me = S.B.me;
+      S.me = S.B.me; FRESH_AT = Date.now();
       renderShell();
       go(keepView ? S.view : 'home');
       paintActuals();
@@ -591,9 +707,16 @@
       <datalist id="dl-owners">${owners.map(o => `<option value="${esc(o.name)}">${o.pct ? esc(o.pct + '%') : ''}</option>`).join('')}</datalist>`;
   }
 
+  const brand = () => { const v = PAGE_V || (S.B && S.B.version) || ''; return `<div class="brand">Terra Finance<span>v${esc(v)}</span></div>`; };   // the page's own version (v1.22.2)
+  /** The top bar at once, while the first answer is on its way. */
+  function drawOpening() {
+    $('#app').innerHTML = `<div class="top">${appsLink('apps-top')}${brand()}<nav class="nav opening">${NAV.filter(n => !n[2]).map(n => `<button tabindex="-1">${n[1]}</button>`).join('')}</nav></div>
+      <main><div class="center muted">Reading the books…</div></main>`;
+  }
+
   function renderShell() {
     renderLists();
-    $('#app').innerHTML = `<div class="top">${appsLink('apps-top')}<div class="brand">Terra Finance<span>v${esc(S.B.version)}</span></div>
+    $('#app').innerHTML = `<div class="top">${appsLink('apps-top')}${brand()}
       <nav class="nav">${NAV.filter(n => !n[2] || can(n[2])).map(n => `<button data-v="${n[0]}">${n[1]}</button>`).join('')}</nav>
       <span class="fwstat" id="fwstat"></span>
       <div class="who"><button id="who">${esc(S.me.name)} ▾</button><div class="menu hidden" id="whomenu">
@@ -643,7 +766,7 @@
   // this one's box is dropped and anything it was still doing is ignored (v1.1.1).
   async function go(v) {
     const my = ++goSeq;
-    S.view = v;
+    S.view = v; TYPED = false;
     $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     const main = $('#main');
     const m = document.createElement('div');
@@ -843,8 +966,16 @@
   const DUE_CATS = () => [S.B.system.BUILD_BILL, S.B.system.RECHARGE, S.B.system.IC_IN, S.B.system.IC_OUT, S.B.system.DES_FEE_MG, S.B.system.DES_CONS].filter(Boolean);
 
   /* ================= Home ================= */
+  // v1.22.2: figures already read are shown at once, then read again and redrawn if they changed. After any save they are read fresh.
   VIEWS.home = async m => {
-    const d = await api('dashboard');
+    if (!DASH) return drawHome(m, await getDash());
+    const was = JSON.stringify(DASH);
+    drawHome(m, DASH).catch(() => { });
+    let d;
+    try { d = await getDash(true); } catch (e) { if (!REFRESHING) fail(e); return; }
+    if (m.isConnected && JSON.stringify(d) !== was) return drawHome(m, d);
+  };
+  async function drawHome(m, d) {
     const aging = (b, label) => `<div class="card"><h3>${label}</h3><div class="big">${peso(b.total)}</div><div class="muted small">${b.count} due(s)</div>
       <table class="small" style="margin-top:8px"><tr><td>Not yet due</td><td class="r">${peso(b.notDue)}</td></tr><tr><td>1–30 days late</td><td class="r">${peso(b.d30)}</td></tr>
       <tr><td>31–60 days late</td><td class="r">${peso(b.d60)}</td></tr><tr><td>Over 60 days late</td><td class="r">${peso(b.over)}</td></tr></table></div>`;
@@ -869,7 +1000,7 @@
     // v1.18.0: entries not yet tied to what the Framework reads, by reason (worked out from the books on the page)
     try { await loadTxns(false, true); } catch (e) { const c = $('#h-link'); if (c) c.innerHTML = '<h3>Needs linking</h3><p class="note">' + esc(e.message || e) + '</p>'; return; }
     paintLinkCard();
-  };
+  }
   function paintLinkCard() {
     const card = $('#h-link');
     if (!card || !TX.rows) return;
@@ -2782,6 +2913,8 @@
     const code = SITE ? String(new URLSearchParams(location.search).get('invite') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 80)
       : (document.body.dataset.invite || '').trim();
     if (code) return showInvite(code);
+    if (SITE && location.search && new URLSearchParams(location.search).get('v') === PAGE_V) { try { history.replaceState(null, '', location.pathname); } catch (e) { } }
+    checkUpdate();
     if (!S.token) return showSignIn();
     loadBoot();
   }
