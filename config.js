@@ -6,6 +6,6 @@ window.TERRA_APPS = {
   tracker:        'https://script.google.com/macros/s/AKfycbxz9Orf3F8n7I-MXxT6GYvRUWlSae1kz7oXBsReQakLi4mMZi5jZRwhbGmbJS8jFSAP/exec',   // Terra Tracker: the main deployment (the one the team uses)
   trackerTest:    'https://script.google.com/macros/s/AKfycbxCmW9Fk8UpWZlCyescZY-BZ__GjTTVpdNGtSSfQc6mLeHwkQ4IUxFGr1oH05wkmR9R/exec',   // Terra Tracker: the "Tracker test" deployment (for trying a release)
   framework:      '',   // Mongrel | Terra Framework (still opens in Safari until it moves here)
-  terraFinance:   '',   // Terra Finance (still opens in Safari until it moves here)
+  terraFinance:   'https://script.google.com/macros/s/AKfycbyImDE5jDd1g7Iyl8RFmUbGfTP5cXmoCPuvKGzxOsqC1pgZIZFDhTvjbBse2HcKpAqN3w/exec',   // Terra Finance (still opens in Safari until it moves here)
   mongrelFinance: ''    // Mongrel Finance (still opens in Safari until it moves here)
 };
