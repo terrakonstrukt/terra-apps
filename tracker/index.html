@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Terra Tracker v3.14 on the Terra Apps site. Built from Styles.html + AppScript.html; don't edit by hand. -->
+<!-- Terra Tracker v3.15 on the Terra Apps site. Built from Styles.html + AppScript.html; don't edit by hand. -->
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -893,7 +893,7 @@
 </style>
 
   </head>
-  <body data-version="3.14">
+  <body data-version="3.15">
     <div id="app"><div class="error-screen"><p>Loading Terra Tracker&hellip;</p></div></div>
     <script src="../config.js"></script>
     <script>
@@ -6645,8 +6645,9 @@
   }
   function toggleDeliveryField_(catId, wrapId) { const w = document.getElementById(wrapId); if (w) w.style.display = isOperationsCat_(document.getElementById(catId).value) ? 'none' : ''; }
   // ---- Version: bump APP_VERSION and add a line at the top of APP_CHANGES with every update ----
-  const APP_VERSION = 'v3.14';
+  const APP_VERSION = 'v3.15';
   const APP_CHANGES = [
+    { v: 'v3.15', date: '23 Dec 2026', items: ['A new Home Screen widget, Terra Hours: hours logged per month, split into Mongrel, Terra, Lab and Operations as on the Framework\u2019s Dashboard'] },
     { v: 'v3.14', date: '23 Dec 2026', items: ['Admins can put Terra Tracker on their iPhone\u2019s Home Screen as widgets. Your devices > Set up a widget makes a key for them. The key can only read the widgets\u2019 figures: it can\u2019t sign in or change anything, and you can turn it off there at any time'] },
     { v: 'v3.13', date: '22 Dec 2026', items: ['\u2039 Apps is at the top left, before the name Terra Tracker, as in Terra Finance and Mongrel Finance', 'From the Terra Apps site, Terra Tracker opens at once with what you last saw and reads the latest behind it (\u201cUpdating\u2026\u201d). Nothing can be opened or changed until the latest is in. On a trusted device this also works after the app is closed; on any other device nothing is kept', 'It updates itself: after a new release, the page reloads once by itself'] },
     { v: 'v3.12', date: '22 Dec 2026', items: ['Terra Tracker can now also be opened from the Terra Apps site (terrakonstrukt.github.io/terra-apps), so a trusted sign-in stays on an iPhone after the app or Safari is closed', '\u2039 Apps in the top bar (on the Terra Apps site) goes back to the launcher'] },
