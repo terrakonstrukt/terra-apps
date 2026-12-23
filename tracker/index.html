@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Terra Tracker v3.13 on the Terra Apps site. Built from Styles.html + AppScript.html; don't edit by hand. -->
+<!-- Terra Tracker v3.14 on the Terra Apps site. Built from Styles.html + AppScript.html; don't edit by hand. -->
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -887,12 +887,13 @@
   .auth-card label.auth-trust input { width: 18px; height: 18px; margin: 1px 0 0; flex: 0 0 auto; }
   .auth-card label.auth-trust .muted { display: block; font-weight: 400; margin-top: 2px; }
   .dev-list { display: flex; flex-direction: column; } .dev-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border, #e6e4dc); } .dev-row:first-child { border-top: 0; }
+  .dev-widgets { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border, #e6e4dc); } .dev-widgets h4 { margin: 0 0 4px; } .dev-widgets p { margin: 0 0 6px; }
   .pause-note { background: #eef3fb; border: 1px solid #cfdcf2; border-radius: 8px; padding: 8px 10px; margin: 0 0 12px; font-size: 13px; }
   .paused-why { max-width: 220px; margin-top: 3px; }
 </style>
 
   </head>
-  <body data-version="3.13">
+  <body data-version="3.14">
     <div id="app"><div class="error-screen"><p>Loading Terra Tracker&hellip;</p></div></div>
     <script src="../config.js"></script>
     <script>
@@ -1003,7 +1004,7 @@
   /** Called for every request as it leaves; done(answer) when it is back (null: it failed). */
   function callStarts_(fn, args) {
     if (!SITE_) return { done: () => {} };
-    const calls = fn === 'batch' ? ((args && args[0]) || []) : [[fn, args || []]], account = /^auth_|^endMySession$/.test(fn);
+    const calls = fn === 'batch' ? ((args && args[0]) || []) : [[fn, args || []]], account = /^auth_|^endMySession$|^widgetKey/.test(fn);
     const saves = c => !READS_[c && c[0]], write = !account && calls.some(saves), tk = AUTH.token || '';
     if (write && STALE_) return { refused: true };   // the last line of defence: gate_ and whenFresh_() come first
     if (write) { WRITING_++; savedNow_(); }
@@ -1377,14 +1378,46 @@
         <div class="dev-list">${r.sessions.map(x => `<div class="dev-row"><div><strong>${escapeHtml(x.device)}</strong>${x.current ? ' <span class="badge ok">this device</span>' : ''}
           <div class="muted small">${escapeHtml(x.kind)} \u00b7 signed in ${when(x.created)} \u00b7 last used ${when(x.lastUsed)} \u00b7 until ${when(x.expires)}</div></div>
           <div>${x.current ? '<button class="ghost tiny" onclick="signOut_()">Sign out</button>' : `<button class="ghost tiny" onclick="endMyDevice_(${jsArg_(x.id)}, this)">Sign out</button>`}</div></div>`).join('')}</div>
-        ${others ? `<button class="ghost" style="margin-top:12px;" onclick="endMyDevice_('', this, true)">Sign out all other devices (${others})</button>` : ''}`;
+        ${others ? `<button class="ghost" style="margin-top:12px;" onclick="endMyDevice_('', this, true)">Sign out all other devices (${others})</button>` : ''}${widgetListHtml_(r)}`;
     }).catch(err => { const el = document.getElementById('devBody'); if (el) el.innerHTML = '<p class="empty">' + escapeHtml(err.message) + '</p>'; });
   }
   function endMyDevice_(id, btn, allOthers) {
-    if (allOthers && !confirm('Sign out every other phone and computer? This one stays signed in.')) return;
+    if (allOthers && !confirm('Sign out every other phone and computer? This one stays signed in. Home Screen widgets are turned off too.')) return;
     const restore = setBtnLoading_(btn);
     transport_('endMySession', [id, !!allOthers]).then(r => {
       if (!r || !r.ok) { if (restore) restore(); alert((r && r.message) || 'Could not sign that device out.'); return; }
+      loadMyDevices_();
+    }).catch(err => { if (restore) restore(); alert(err.message); });
+  }
+  /** v3.14: the widget keys, in Your devices. Admins can make one; anyone who has one can turn it off. */
+  function widgetListHtml_(r) {
+    const list = r.widgets || []; if (!r.mayWidget && !list.length) return '';
+    const when = v => v ? formatDate(v) : 'not yet';
+    return `<div class="dev-widgets"><h4>Home Screen widgets</h4><p class="muted small">A widget key only reads the widgets\u2019 figures. It can\u2019t sign in or change anything, and it ends after 180 days without use.</p>
+      ${list.map(x => `<div class="dev-row"><div><strong>Widget key</strong><div class="muted small">made on ${escapeHtml(x.device)}, ${when(x.created)} \u00b7 last used ${when(x.lastUsed)}</div></div>
+        <div><button class="ghost tiny" onclick="endWidgetKey_(${jsArg_(x.id)}, this)">Turn off</button></div></div>`).join('')}
+      ${r.mayWidget ? '<button class="ghost" style="margin-top:12px;" onclick="newWidgetKey_(this)">Set up a widget</button>' : ''}</div>`;
+  }
+  function newWidgetKey_(btn) {
+    const restore = setBtnLoading_(btn);
+    transport_('widgetKeyNew', [deviceName_()]).then(r => {
+      if (!r || !r.ok) { if (restore) restore(); alert((r && r.message) || 'Could not make a widget key.'); return; }
+      showModal('Your widget key', `<p style="margin-top:0;">Copy this key, then paste it in Scriptable: <b>terra_widget</b> \u203a <b>Connect to Terra Tracker</b>.</p>
+        <input id="wkKey" readonly value="${escapeHtml(r.key)}" onclick="this.select()">
+        <div style="display:flex; gap:8px; margin-top:12px;"><button class="primary" onclick="copyWidgetKey_(this)">Copy key</button><button class="ghost" onclick="openMyDevices_()">Done</button></div>
+        <p class="muted small">It is shown only this once. Don\u2019t send it to anyone: whoever has it can see the figures on your widgets.</p>`);
+    }).catch(err => { if (restore) restore(); alert(err.message); });
+  }
+  function copyWidgetKey_(btn) {
+    const el = document.getElementById('wkKey'); if (!el) return;
+    const done = () => { btn.textContent = 'Copied'; }, byHand = () => { el.focus(); el.select(); el.setSelectionRange(0, 99); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (ok) done(); else btn.textContent = 'Hold the key to copy it'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).then(done, byHand); else byHand();
+  }
+  function endWidgetKey_(id, btn) {
+    if (!confirm('Turn off this widget key? The widgets that use it stop showing figures.')) return;
+    const restore = setBtnLoading_(btn);
+    transport_('widgetKeyEnd', [id]).then(r => {
+      if (!r || !r.ok) { if (restore) restore(); alert((r && r.message) || 'Could not turn it off.'); return; }
       loadMyDevices_();
     }).catch(err => { if (restore) restore(); alert(err.message); });
   }
@@ -6612,8 +6645,9 @@
   }
   function toggleDeliveryField_(catId, wrapId) { const w = document.getElementById(wrapId); if (w) w.style.display = isOperationsCat_(document.getElementById(catId).value) ? 'none' : ''; }
   // ---- Version: bump APP_VERSION and add a line at the top of APP_CHANGES with every update ----
-  const APP_VERSION = 'v3.13';
+  const APP_VERSION = 'v3.14';
   const APP_CHANGES = [
+    { v: 'v3.14', date: '23 Dec 2026', items: ['Admins can put Terra Tracker on their iPhone\u2019s Home Screen as widgets. Your devices > Set up a widget makes a key for them. The key can only read the widgets\u2019 figures: it can\u2019t sign in or change anything, and you can turn it off there at any time'] },
     { v: 'v3.13', date: '22 Dec 2026', items: ['\u2039 Apps is at the top left, before the name Terra Tracker, as in Terra Finance and Mongrel Finance', 'From the Terra Apps site, Terra Tracker opens at once with what you last saw and reads the latest behind it (\u201cUpdating\u2026\u201d). Nothing can be opened or changed until the latest is in. On a trusted device this also works after the app is closed; on any other device nothing is kept', 'It updates itself: after a new release, the page reloads once by itself'] },
     { v: 'v3.12', date: '22 Dec 2026', items: ['Terra Tracker can now also be opened from the Terra Apps site (terrakonstrukt.github.io/terra-apps), so a trusted sign-in stays on an iPhone after the app or Safari is closed', '\u2039 Apps in the top bar (on the Terra Apps site) goes back to the launcher'] },
     { v: 'v3.11', date: '11 Dec 2026', items: ['Admin Dashboard and Team Performance: the Year filter now means work done that year. Hours, tasks, projects, people and every chart show only that year (the charts by month, January to December); before, it meant projects whose Year was that year, with all their hours from any year', 'For a past year, the \u201cright now\u201d figures (overdue, blocked, paused, open work) are left out; efficiency stays a whole-project figure'] },
